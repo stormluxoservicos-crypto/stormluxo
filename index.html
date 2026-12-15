@@ -10,7 +10,7 @@ body{background:#fff5f5}
 .topo-banner img{width:170px;height:170px;object-fit:cover;border-radius:50%;border:3px solid #d4af37;display:block;margin:0 auto}
 .topo-banner p{margin-top:12px;font-size:15px;color:#fff;line-height:1.5}
 .topo-banner small{color:#d4af37;font-weight:700}
-header{background:#111;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header{background:#111;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;gap:8px;flex-wrap:wrap}
 .logo{color:#d4af37;font-weight:900;font-size:20px}.logo span{color:#fff;font-size:10px;display:block}
 .container{max-width:1100px;margin:auto;padding:20px}
 input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
@@ -73,6 +73,14 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 .linha2{display:flex;gap:8px}
 .linha2 input:first-child{flex:3}
 .linha2 input:last-child{flex:1}
+.pedidos-modal{position:fixed;inset:0;background:#fff;z-index:120;display:none;overflow:auto}
+.pedido-card{background:#fff;border:1.5px solid #eee;border-radius:14px;padding:14px;margin-top:12px;line-height:1.6}
+.status{padding:6px 12px;border-radius:20px;font-weight:900;font-size:12px;display:inline-block}
+.status-pendente{background:#fff3cd;color:#856404}
+.status-confirmado{background:#d4edda;color:#155724}
+.status-preparacao{background:#cce5ff;color:#004085}
+.status-enviado{background:#e2d9f3;color:#4a1d7a}
+.status-entregue{background:#d4edda;color:#155724}
 </style></head>
 <body>
 <div class="overlay" id="overlay" onclick="fecharTudo()"></div>
@@ -80,7 +88,7 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <img src="https://i.postimg.cc/K8M5m8Y2/Whats-App-Image-2026-09-03-at-15-54-30.jpg" alt="Storm Luxo">
 <p>⌚ Relógios • Tecnologia • Acessórios<br><small>Estilo, tecnologia e luxo no seu pulso. | São Paulo - SP</small></p>
 </div>
-<header><div class="logo">STORM LUXO<span>RELÓGIOS • TECNOLOGIA • ACESSÓRIOS</span></div><div class="cart-btn" onclick="abrirCarrinho()">🛒 Carrinho (<span id="cartCount">0</span>)</div></header>
+<header><div class="logo">STORM LUXO<span>RELÓGIOS • TECNOLOGIA • ACESSÓRIOS</span></div><div style="display:flex;gap:8px"><div class="cart-btn" onclick="abrirMeusPedidos()">📦 Meus Pedidos</div><div class="cart-btn" onclick="abrirCarrinho()">🛒 Carrinho (<span id="cartCount">0</span>)</div></div></header>
 <div class="pesquisa-wrap"><input id="busca" oninput="pesquisar()" placeholder="🔍 Pesquise seu produto aqui... Ex: S11, Mini, Smartwatch"></div>
 <div class="filtros">
 <button class="filtro active" onclick="filtrar('todos',this)">✨ Todos</button>
@@ -92,14 +100,6 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <div class="container">
 <h2 class="destaques-titulo">✨ DESTAQUES ✨</h2>
 <div class="grid-destaques" id="gridDestaques">
-<div class="card-prod" data-nome="teste 10 centavos" data-cat="smartwatch" onclick="abrirProduto('teste')">
-<span class="badge-top">🧪 TESTE</span>
-<img src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
-<h3>PRODUTO TESTE - NÃO COMPRAR</h3>
-<p>Teste de 10 centavos pra ver se o PIX cai</p>
-<div class="preco-destaque">R$ 0,10</div>
-<button class="btn-comprar" onclick="event.stopPropagation();abrirProduto('teste')">🛒 Comprar Agora</button>
-</div>
 <div class="card-prod" data-nome="smartwatch microwear s11 46mm serie 11 rose laranja" data-cat="smartwatch mais-vendidos" onclick="abrirProduto('s11')">
 <span class="badge-top">🔥 MAIS VENDIDO</span>
 <img src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
@@ -143,6 +143,7 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <div class="foto-contador" id="fotoContador"></div>
 <p style="color:#ccc;font-size:13px;margin-top:6px">👆 Aperte na foto ou nas setas para passar • Aperte ✕ para fechar</p>
 </div>
+<div class="pedidos-modal" id="pedidosModal"><div style="max-width:600px;margin:auto;padding:20px"><button class="btn-voltar" onclick="fecharMeusPedidos()">← Voltar</button><h2>📦 Meus Pedidos</h2><p style="font-size:13px;color:#666;margin:8px 0">Aqui você acompanha seu pedido. Quando pagar o PIX, o status muda sozinho!</p><div id="listaPedidos"></div></div></div>
 <div class="checkout-modal" id="checkoutModal">
 <div class="checkout-conteudo">
 <button class="btn-voltar" onclick="voltarParaCarrinho()">← Voltar para o Carrinho</button>
@@ -188,6 +189,7 @@ O pagamento via PIX aparecerá em nome de <b>GABRIELLA CRISTINA RAMOS DOS SANTOS
 </div>
 <button class="btn btn-gold" style="margin-top:8px" onclick="finalizar()">FINALIZAR COMPRA</button>
 <div id="pixArea" style="display:none;background:#fff;color:#111;padding:16px;border-radius:12px;margin-top:12px;text-align:center"></div>
+<div id="statusPagamento" style="display:none;background:#d4edda;padding:14px;border-radius:12px;margin-top:12px;font-weight:900;color:#155724;text-align:center"></div>
 <div id="comprovante" style="background:#f5f5f5;color:#111;padding:16px;border-radius:12px;margin-top:12px;display:none"></div>
 </div>
 </div>
@@ -195,48 +197,42 @@ O pagamento via PIX aparecerá em nome de <b>GABRIELLA CRISTINA RAMOS DOS SANTOS
 <script>
 const MP_PUBLIC_KEY='APP_USR-4fa79dfa-fde2-4b3e-8a3b-17b3ad73d28b';
 let produtos = {
-  teste: { nome:'PRODUTO TESTE - 10 centavos', preco:0.10, precoAntigo:'', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp'], cores:[{id:'teste',nome:'Teste',estoque:1}], descricao:`<p>Produto só pra testar se o PIX cai na conta da Gabriella.</p>` },
-  s11: { nome:'Smartwatch Microwear S11 - Série 11, 46mm', preco:149.90, precoAntigo:'', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:2},{id:'laranja',nome:'Laranja',estoque:5}], descricao:`<p><b>Relógio Smartwatch Microwear S11 Série 11 – Responde Mensagens, IP67</b></p><p style="margin-top:8px">O Smartwatch Série 11 é um relógio inteligente moderno, completo e multifuncional, que une conectividade, saúde e estilo em um só dispositivo.</p><p style="margin-top:8px"><b>Destaque:</b> Responde WhatsApp no relógio – visualize e responda mensagens por texto e voz no pulso.</p><h3>Funções Inteligentes</h3><ul><li>WhatsApp no relógio: envia e responde mensagens por texto e voz</li><li>Faz e recebe ligações via Bluetooth</li><li>Assistente de voz (Siri / Google) + IA: ChatGPT, DeepSeek e Grok</li><li>Notificações em tempo real</li><li>Agenda, música, câmera, SOS</li></ul><h3>Monitoramento de Saúde</h3><ul><li>Frequência cardíaca, pressão, SpO2, sono, estresse</li></ul><h3>Especificações</h3><ul><li>Tela 2.08” HD | Bluetooth 5.0 | Bateria até 5 dias | IP67 | Anatel 089102415274</li></ul><h3>Itens Inclusos</h3><ul><li>1x Smartwatch S11, 1x Pulseira, 1x Carregador magnético, 1x Case de Acrílico</li></ul>` },
-  mini: { nome:'Smartwatch Microwear S11 Mini 42mm Série 11 – WhatsApp, IA Integrada', preco:169.90, precoAntigo:'R$ 199,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:5},{id:'branco',nome:'Branco',estoque:3},{id:'preto',nome:'Preto',estoque:1}], descricao:`<p>O Microwear S11 Mini Série 11 é a evolução dos smartwatches compactos. WhatsApp com resposta, IA ChatGPT / DeepSeek / Grok, saúde completa e +100 esportes.</p><h3>Diferenciais</h3><ul><li>WhatsApp no relógio com resposta por voz</li><li>IA integrada, NFC, tradutor, Ilha Dinâmica</li><li>IP68, bateria 3 a 5 dias, Anatel 089102415274</li></ul><h3>Conteúdo</h3><ul><li>1 Smartwatch Mini, 2 Pulseiras, 1 Carregador</li></ul>` }
+  s11: { nome:'Smartwatch Microwear S11 - Série 11, 46mm', preco:149.90, precoAntigo:'', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:2},{id:'laranja',nome:'Laranja',estoque:5}], descricao:`<p><b>Relógio Smartwatch Microwear S11 Série 11</b></p><p>Responde WhatsApp, ligações, IA, saúde e +100 esportes. Tela 2.08” HD, IP67, bateria até 5 dias.</p>` },
+  mini: { nome:'Smartwatch Microwear S11 Mini 42mm Série 11', preco:169.90, precoAntigo:'R$ 199,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:5},{id:'branco',nome:'Branco',estoque:3},{id:'preto',nome:'Preto',estoque:1}], descricao:`<p>Mini 42mm, WhatsApp com resposta, IA ChatGPT, IP68, bateria 3 a 5 dias.</p>` }
 };
-let corSelecionada={}, carrinho=[], freteValor=0, freteNome='Não selecionado', pagamento='PIX', parcelaSelecionada=1, filtroAtual='todos', produtoAberto='', fotoAtual=0;
+let corSelecionada={}, carrinho=[], freteValor=0, freteNome='Não selecionado', pagamento='PIX', parcelaSelecionada=1, filtroAtual='todos', produtoAberto='', fotoAtual=0, intervaloPagamento=null;
 function getTotal(){ let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); return subtotal+freteValor; }
 function getMaxParcelas(){ let total=getTotal(); if(total < 200) return 2; if(total < 500) return 3; return 4; }
-function atualizarParcelas(){
-  let box=document.getElementById('boxParcelas');
-  if(pagamento!=='Cartão de Crédito'){ box.style.display='none'; parcelaSelecionada=1; } else {
-    box.style.display='block'; let total=getTotal(); let max=getMaxParcelas();
-    let regra=''; if(total < 200) regra='Pedido até R$ 199,99 → até 2x'; else if(total < 500) regra='Pedido R$ 200 a R$ 499,99 → até 3x'; else regra='Pedido R$ 500+ → até 4x';
-    document.getElementById('regraParcelas').innerText=regra+' | Total: R$ '+total.toFixed(2).replace('.',',');
-    if(parcelaSelecionada>max) parcelaSelecionada=1; let html='';
-    for(let i=1;i<=max;i++){ let valor=(total/i).toFixed(2).replace('.',','); html+=`<div class="parcela-opt ${i===parcelaSelecionada?'selected':''}" onclick="selParcela(${i},this)">${i}x de R$ ${valor} ${i===1?'(à vista)':''} - Total R$ ${total.toFixed(2).replace('.',',')}</div>`; }
-    document.getElementById('listaParcelas').innerHTML=html;
-  }
-  document.getElementById('boxCartao').style.display=(pagamento==='Cartão de Crédito'||pagamento==='Cartão de Débito')?'block':'none';
-}
+function atualizarParcelas(){ let box=document.getElementById('boxParcelas'); if(pagamento!=='Cartão de Crédito'){ box.style.display='none'; parcelaSelecionada=1; } else { box.style.display='block'; let total=getTotal(); let max=getMaxParcelas(); let regra=''; if(total < 200) regra='Pedido até R$ 199,99 → até 2x'; else if(total < 500) regra='Pedido R$ 200 a R$ 499,99 → até 3x'; else regra='Pedido R$ 500+ → até 4x'; document.getElementById('regraParcelas').innerText=regra+' | Total: R$ '+total.toFixed(2).replace('.',','); if(parcelaSelecionada>max) parcelaSelecionada=1; let html=''; for(let i=1;i<=max;i++){ let valor=(total/i).toFixed(2).replace('.',','); html+=`<div class="parcela-opt ${i===parcelaSelecionada?'selected':''}" onclick="selParcela(${i},this)">${i}x de R$ ${valor} ${i===1?'(à vista)':''}</div>`; } document.getElementById('listaParcelas').innerHTML=html; } document.getElementById('boxCartao').style.display=(pagamento==='Cartão de Crédito'||pagamento==='Cartão de Débito')?'block':'none'; }
 function selParcela(n,el){ parcelaSelecionada=n; document.querySelectorAll('.parcela-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); atualizarResumoCheckout(); }
 function pesquisar(){ let termo=document.getElementById('busca').value.toLowerCase().trim(); let cards=document.querySelectorAll('.card-prod'); let achou=0; cards.forEach(c=>{ let nome=c.getAttribute('data-nome'); let cat=c.getAttribute('data-cat'); let mostra=true; if(termo && !nome.includes(termo)) mostra=false; if(filtroAtual!=='todos' && !cat.includes(filtroAtual)) mostra=false; c.style.display=mostra?'flex':'none'; if(mostra) achou++; }); document.getElementById('semResultado').style.display=achou===0?'block':'none'; }
 function filtrar(cat,el){ filtroAtual=cat; document.querySelectorAll('.filtro').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('busca').value=''; pesquisar(); }
-function abrirProduto(id){ produtoAberto=id; let p=produtos[id]; if(!corSelecionada[id]) corSelecionada[id]=p.cores[0].id; let corAtual=p.cores.find(c=>c.id===corSelecionada[id]); document.getElementById('produtoConteudo').innerHTML=`<button class="btn-voltar" onclick="fecharProduto()">← Voltar para produtos</button><h2>${p.nome}</h2><p style="font-size:13px;color:#666;margin:10px 0">Fotos: 👆 aperte na foto para ampliar</p><div style="display:flex;gap:8px;flex-wrap:wrap">${p.fotos.map((f,idx)=>`<img class="thumb ${idx===0?'selected':''}" onclick="abrirFoto(${idx})" src="${f}">`).join('')}</div><p style="margin:14px 0"><b>COR:</b><br>${p.cores.map(c=>`<button class="cor-btn ${c.id===corAtual.id?'active':''}" onclick="trocarCorProduto('${id}','${c.id}')">${c.nome} - ${c.estoque} disp.</button>`).join(' ')}</p><p style="color:#0a7d2c;font-weight:900">✅ ${corAtual.nome} - ${corAtual.estoque} unidades disponíveis ${corAtual.estoque===1?' - ÚLTIMA!':''}</p><p style="margin-top:14px">${p.precoAntigo?`<span class="preco-antigo">${p.precoAntigo}</span> `:''}<span style="font-size:32px;font-weight:900">R$ ${p.preco.toFixed(2).replace('.',',')}</span></p><button class="btn btn-gold" style="margin:12px 0" onclick="adicionarCarrinhoDireto('${id}')">🛒 ADICIONAR AO CARRINHO</button><div class="desc">${p.descricao}</div>`; document.getElementById('produtoAba').style.display='block'; window.scrollTo(0,0); }
+function abrirProduto(id){ produtoAberto=id; let p=produtos[id]; if(!corSelecionada[id]) corSelecionada[id]=p.cores[0].id; let corAtual=p.cores.find(c=>c.id===corSelecionada[id]); document.getElementById('produtoConteudo').innerHTML=`<button class="btn-voltar" onclick="fecharProduto()">← Voltar para produtos</button><h2>${p.nome}</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${p.fotos.map((f,idx)=>`<img class="thumb ${idx===0?'selected':''}" onclick="abrirFoto(${idx})" src="${f}">`).join('')}</div><p style="margin:14px 0"><b>COR:</b><br>${p.cores.map(c=>`<button class="cor-btn ${c.id===corAtual.id?'active':''}" onclick="trocarCorProduto('${id}','${c.id}')">${c.nome} - ${c.estoque} disp.</button>`).join(' ')}</p><p style="color:#0a7d2c;font-weight:900">✅ ${corAtual.nome} - ${corAtual.estoque} unidades</p><p style="margin-top:14px">${p.precoAntigo?`<span class="preco-antigo">${p.precoAntigo}</span> `:''}<span style="font-size:32px;font-weight:900">R$ ${p.preco.toFixed(2).replace('.',',')}</span></p><button class="btn btn-gold" style="margin:12px 0" onclick="adicionarCarrinhoDireto('${id}')">🛒 ADICIONAR AO CARRINHO</button><div class="desc">${p.descricao}</div>`; document.getElementById('produtoAba').style.display='block'; window.scrollTo(0,0); }
 function fecharProduto(){ document.getElementById('produtoAba').style.display='none'; }
 function trocarCorProduto(id,corId){ corSelecionada[id]=corId; abrirProduto(id); }
 function abrirFoto(idx){ fotoAtual=idx; let p=produtos[produtoAberto]; document.getElementById('fotoGrande').src=p.fotos[fotoAtual]; document.getElementById('fotoContador').innerText=(fotoAtual+1)+' / '+p.fotos.length; document.getElementById('fotoModal').style.display='flex'; }
 function fecharFoto(){ document.getElementById('fotoModal').style.display='none'; }
 function trocarFotoGaleria(delta){ let p=produtos[produtoAberto]; fotoAtual+=delta; if(fotoAtual<0) fotoAtual=p.fotos.length-1; if(fotoAtual>=p.fotos.length) fotoAtual=0; abrirFoto(fotoAtual); }
-function adicionarCarrinhoDireto(id){ let p=produtos[id]; let corId=corSelecionada[id]||p.cores[0].id; let corObj=p.cores.find(c=>c.id===corId); let nome=id==='s11'?'S11 46mm '+corObj.nome: id==='mini'?'S11 Mini 42mm '+corObj.nome: 'TESTE '+corObj.nome; let achado=carrinho.find(i=>i.nome===nome); if(achado){achado.qtd++;} else {carrinho.push({nome:nome,preco:p.preco,qtd:1});} renderCarrinho(); fecharProduto(); abrirCarrinho(); }
+function adicionarCarrinhoDireto(id){ let p=produtos[id]; let corId=corSelecionada[id]||p.cores[0].id; let corObj=p.cores.find(c=>c.id===corId); let nome=id==='s11'?'S11 46mm '+corObj.nome:'S11 Mini 42mm '+corObj.nome; let achado=carrinho.find(i=>i.nome===nome); if(achado){achado.qtd++;} else {carrinho.push({nome:nome,preco:p.preco,qtd:1});} renderCarrinho(); fecharProduto(); abrirCarrinho(); }
 function renderCarrinho(){ let totalQtd=carrinho.reduce((s,i)=>s+i.qtd,0); document.getElementById('cartCount').innerText=totalQtd; let box=document.getElementById('cartItems'); if(carrinho.length===0){ box.innerHTML='<p style="margin-top:12px">Seu carrinho está vazio.</p>'; } else { box.innerHTML=carrinho.map((item,idx)=>`<div class="cart-item"><b>${item.nome}</b><br><small>R$ ${item.preco.toFixed(2).replace('.',',')} cada</small><br><br><button class="qty-btn" onclick="mudarQtd(${idx},-1)">-</button> <b style="padding:0 10px">${item.qtd}</b> <button class="qty-btn" onclick="mudarQtd(${idx},1)">+</button><div style="margin-top:8px"><b>Subtotal: R$ ${(item.preco*item.qtd).toFixed(2).replace('.',',')}</b></div><button class="remove-btn" onclick="removerItem(${idx})">🗑️ Remover</button></div>`).join(''); } let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); let total=subtotal+freteValor; document.getElementById('cartResumo').innerHTML=`Produto: R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br><b style="font-size:18px">Total: R$ ${total.toFixed(2).replace('.',',')}</b>`; }
 function mudarQtd(idx,d){ carrinho[idx].qtd+=d; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); renderCarrinho(); }
 function removerItem(idx){ if(confirm('Remover esse produto?')){carrinho.splice(idx,1); renderCarrinho();} }
 function abrirCarrinho(){ renderCarrinho(); document.getElementById('cartDrawer').style.display='block'; document.getElementById('overlay').style.display='block'; }
 function fecharCarrinho(){ document.getElementById('cartDrawer').style.display='none'; document.getElementById('overlay').style.display='none'; }
 function fecharTudo(){ fecharCarrinho(); }
+function getPedidos(){ try{ return JSON.parse(localStorage.getItem('storm_pedidos')||'[]'); }catch(e){ return []; } }
+function salvarPedido(pedido){ let lista=getPedidos(); lista.unshift(pedido); localStorage.setItem('storm_pedidos', JSON.stringify(lista)); }
+function atualizarStatusPedido(id, novoStatus){ let lista=getPedidos(); let p=lista.find(x=>String(x.id)===String(id)); if(p){ p.status=novoStatus; localStorage.setItem('storm_pedidos', JSON.stringify(lista)); renderMeusPedidos(); } }
+function abrirMeusPedidos(){ renderMeusPedidos(); document.getElementById('pedidosModal').style.display='block'; }
+function fecharMeusPedidos(){ document.getElementById('pedidosModal').style.display='none'; }
+function renderMeusPedidos(){ let lista=getPedidos(); let box=document.getElementById('listaPedidos'); if(lista.length===0){ box.innerHTML='<p style="margin-top:14px">Você ainda não tem pedidos. 🛒</p>'; return; } box.innerHTML=lista.map(p=>{ let classe='status-pendente'; let texto='⏳ PENDENTE - Aguardando pagamento'; if(p.status==='approved'||p.status==='confirmado'){ classe='status-confirmado'; texto='✅ CONFIRMADO - Pagamento aprovado'; } else if(p.status==='preparacao'){ classe='status-preparacao'; texto='📦 EM PREPARAÇÃO'; } else if(p.status==='enviado'){ classe='status-enviado'; texto='🚚 ENVIADO'; } else if(p.status==='entregue'){ classe='status-entregue'; texto='🎉 ENTREGUE'; } return `<div class="pedido-card"><b>Pedido #${p.id}</b> - ${p.data}<br><span class="status ${classe}">${texto}</span><br><br>${p.itens}<br><b>Total: R$ ${Number(p.total).toFixed(2).replace('.',',')}</b><br><small>Pagamento: ${p.pagamento}</small></div>`; }).join(''); }
 async function calcularFrete(){ let cep=document.getElementById('cepDestino').value.replace(/\D/g,''); if(cep.length!==8){alert('Digite um CEP com 8 números');return;} document.getElementById('cepCliente').value=cep; document.getElementById('fretes').innerHTML='Calculando frete...'; try{ let res=await fetch('/api/frete?cep='+cep); let dados=await res.json(); if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; } document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join(''); }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; } }
 function selFrete(n,v,el){ freteNome=n; freteValor=v; document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); renderCarrinho(); }
 function irParaCheckout(){ if(carrinho.length===0){ alert('Adicione um produto ao carrinho primeiro!'); return; } fecharCarrinho(); document.getElementById('checkoutModal').style.display='block'; proximaEtapa(1); atualizarResumoCheckout(); }
 function voltarParaCarrinho(){ document.getElementById('checkoutModal').style.display='none'; abrirCarrinho(); }
 function proximaEtapa(n){ if(n===2){ let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, bairro=document.getElementById('bairro').value; if(!nome||!cep||!tel||!cpf||!email||!rua||!numero||!bairro){alert('Preencha todos os dados de entrega');return;} } if(n===2){ atualizarParcelas(); } if(n===3){ atualizarResumoCheckout(); } document.getElementById('etapa1').style.display=n===1?'block':'none'; document.getElementById('etapa2').style.display=n===2?'block':'none'; document.getElementById('etapa3').style.display=n===3?'block':'none'; document.getElementById('passo1Label').classList.toggle('active',n===1); document.getElementById('passo2Label').classList.toggle('active',n===2); document.getElementById('passo3Label').classList.toggle('active',n===3); }
 function selPay(n,el){ pagamento=n; document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); atualizarParcelas(); atualizarResumoCheckout(); }
-function atualizarResumoCheckout(){ let desc=carrinho.map(i=>i.nome+' x'+i.qtd).join(', '); let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); let total=subtotal+freteValor; let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, complemento=document.getElementById('complemento').value, bairro=document.getElementById('bairro').value; let pagTxt=pagamento; if(pagamento==='Cartão de Crédito'){ pagTxt=`Cartão de Crédito - ${parcelaSelecionada}x de R$ ${(total/parcelaSelecionada).toFixed(2).replace('.',',')}`; } let html=`Produto: ${desc} - R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br>Pagamento: ${pagTxt}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`; document.getElementById('resumoCheckout').innerHTML=html; document.getElementById('resumoFinal').innerHTML=`Cliente: ${nome}<br>Telefone: ${tel}<br>CEP: ${cep}<br>Endereço: ${rua}, Nº ${numero} ${complemento?' - '+complemento:''} - ${bairro}<br><br>${html}<br><br>Remetente: Rua Benjamin Constant, 153, Sala 102 - Sé, SP - 01005-000`; }
+function atualizarResumoCheckout(){ let desc=carrinho.map(i=>i.nome+' x'+i.qtd).join(', '); let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); let total=subtotal+freteValor; let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, complemento=document.getElementById('complemento').value, bairro=document.getElementById('bairro').value; let pagTxt=pagamento; if(pagamento==='Cartão de Crédito'){ pagTxt=`Cartão de Crédito - ${parcelaSelecionada}x de R$ ${(total/parcelaSelecionada).toFixed(2).replace('.',',')}`; } let html=`Produto: ${desc} - R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br>Pagamento: ${pagTxt}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`; document.getElementById('resumoCheckout').innerHTML=html; document.getElementById('resumoFinal').innerHTML=`Cliente: ${nome}<br>Telefone: ${tel}<br>CEP: ${cep}<br>Endereço: ${rua}, Nº ${numero} ${complemento?' - '+complemento:''} - ${bairro}<br><br>${html}`; }
 async function finalizar(){
   atualizarResumoCheckout();
   let nome=document.getElementById('nome').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value, cep=document.getElementById('cepCliente').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, complemento=document.getElementById('complemento').value, bairro=document.getElementById('bairro').value;
@@ -251,8 +247,23 @@ async function finalizar(){
       const r=await fetch('/api/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dadosBase)});
       const d=await r.json();
       if(!d.qr_code){ alert('Erro no PIX: '+JSON.stringify(d)); pixArea.style.display='none'; return; }
-      pixArea.innerHTML=`<h3>⚡ Pague com PIX</h3><p style="background:#fff3cd;border:1px solid #ffe69c;padding:10px;border-radius:10px;font-size:13px;line-height:1.5;text-align:left">⚠️ <b>ATENÇÃO:</b> Ao pagar, vai aparecer <b>GABRIELLA CRISTINA RAMOS DOS SANTOS</b>.<br>Fique tranquila(o)! É a dona da Storm Luxo, é a conta oficial da loja.</p><img src="data:image/png;base64,${d.qr_code_base64}" style="width:220px;height:220px;margin:10px auto;display:block"><input id="pixCopia" value="${d.qr_code}" readonly style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:11px"><button onclick="navigator.clipboard.writeText(document.getElementById('pixCopia').value);alert('Código PIX copiado!')" style="width:100%;padding:12px;background:#000;color:#fff;border:0;border-radius:10px;margin-top:8px;font-weight:900">COPIAR CÓDIGO PIX</button><p style="font-size:13px;margin-top:8px">Total: R$ ${total.toFixed(2).replace('.',',')} • Após pagar, seu pedido é confirmado.</p>`;
-      let c=document.getElementById('comprovante'); c.style.display='block'; c.innerHTML=`<b>✅ PEDIDO CRIADO - STORM LUXO</b><br>Cliente: ${nome}<br>Produto: ${itens.map(i=>i.nome+' x'+i.qtd).join(', ')}<br>Pagamento: PIX - ID ${d.id}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`;
+      salvarPedido({id:d.id, data:new Date().toLocaleString('pt-BR'), itens:itens.map(i=>i.nome+' x'+i.qtd).join(', '), total:total, pagamento:'PIX', status:'pending', cliente:nome, telefone:tel, endereco:`${rua}, ${numero} - ${bairro} - ${cep}`});
+      pixArea.innerHTML=`<h3>⚡ Pague com PIX</h3><p style="background:#fff3cd;border:1px solid #ffe69c;padding:10px;border-radius:10px;font-size:13px;line-height:1.5;text-align:left">⚠️ <b>ATENÇÃO:</b> Ao pagar, vai aparecer <b>GABRIELLA CRISTINA RAMOS DOS SANTOS</b>.<br>Fique tranquila(o)! É a dona da Storm Luxo, é a conta oficial da loja.</p><img src="data:image/png;base64,${d.qr_code_base64}" style="width:220px;height:220px;margin:10px auto;display:block"><input id="pixCopia" value="${d.qr_code}" readonly style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:11px"><button onclick="navigator.clipboard.writeText(document.getElementById('pixCopia').value);alert('Código PIX copiado!')" style="width:100%;padding:12px;background:#000;color:#fff;border:0;border-radius:10px;margin-top:8px;font-weight:900">COPIAR CÓDIGO PIX</button><p style="font-size:13px;margin-top:8px">Total: R$ ${total.toFixed(2).replace('.',',')} • Aguardando pagamento... a página vai atualizar sozinha!</p>`;
+      let c=document.getElementById('comprovante'); c.style.display='block'; c.innerHTML=`<b>✅ PEDIDO CRIADO - STORM LUXO</b><br>Cliente: ${nome}<br>Produto: ${itens.map(i=>i.nome+' x'+i.qtd).join(', ')}<br>Pagamento: PIX - ID ${d.id}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b><br><br><a href="#" onclick="abrirMeusPedidos();return false" style="color:#000;font-weight:900">📦 VER EM MEUS PEDIDOS</a>`;
+      if(intervaloPagamento) clearInterval(intervaloPagamento);
+      intervaloPagamento=setInterval(async ()=>{
+        try{
+          let resp=await fetch('/api/consultar-pagamento?id='+d.id);
+          let st=await resp.json();
+          if(st.status==='approved'){
+            clearInterval(intervaloPagamento);
+            atualizarStatusPedido(d.id,'approved');
+            document.getElementById('statusPagamento').style.display='block';
+            document.getElementById('statusPagamento').innerHTML='🎉 PAGAMENTO CONFIRMADO! Seu pedido já está em preparação! <br><button onclick="abrirMeusPedidos()" style="margin-top:8px;padding:10px 16px;border:0;border-radius:20px;background:#000;color:#fff;font-weight:900">VER MEUS PEDIDOS</button>';
+            carrinho=[]; renderCarrinho();
+          }
+        }catch(e){}
+      },5000);
     } else {
       const mp=new MercadoPago(MP_PUBLIC_KEY,{locale:'pt-BR'});
       const num=document.getElementById('ccNum').value.replace(/\D/g,''); const val=document.getElementById('ccVal').value.split('/');
@@ -261,7 +272,7 @@ async function finalizar(){
       if(!tokenResp||tokenResp.error){ alert('Cartão inválido, confira número, validade e CVV'); return; }
       const r=await fetch('/api/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dadosBase,token:tokenResp.id,parcelas: pagamento==='Cartão de Crédito'?parcelaSelecionada:1})});
       const d=await r.json();
-      if(d.status==='approved'){ alert('Pagamento aprovado! Pedido confirmado.'); carrinho=[]; renderCarrinho(); document.getElementById('checkoutModal').style.display='none'; }
+      if(d.status==='approved'){ alert('Pagamento aprovado! Pedido confirmado.'); salvarPedido({id:d.id||Date.now(), data:new Date().toLocaleString('pt-BR'), itens:itens.map(i=>i.nome+' x'+i.qtd).join(', '), total:total, pagamento:pagamento, status:'approved', cliente:nome, telefone:tel}); carrinho=[]; renderCarrinho(); document.getElementById('checkoutModal').style.display='none'; abrirMeusPedidos(); }
       else if(d.status==='in_process'||d.status==='pending'){ alert('Pagamento em análise, vamos confirmar em breve!'); }
       else{ alert('Pagamento recusado: '+(d.status_detail||d.status)); }
     }
