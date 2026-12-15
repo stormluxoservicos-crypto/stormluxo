@@ -1,3 +1,4 @@
+
 exports.handler = async (event) => {
   const cepDestino = event.queryStringParameters.cep;
   const token = process.env.SUPERFRETE_TOKEN;
