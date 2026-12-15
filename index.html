@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storm Luxo - S11</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f5f5} header{background:#000;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#d4af37;font-weight:900;font-size:26px}.logo span{color:#fff;font-size:11px;display:block}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
+.btn{width:100%;padding:16px;border-radius:12px;border:0;font-weight:900;cursor:pointer}
+.btn-dark{background:#000;color:#fff}.btn-gold{background:#d4af37;color:#000}
+.frete-opt{padding:12px;background:#fff;border:1px solid #eee;border-radius:8px;margin-top:8px;display:flex;justify-content:space-between;cursor:pointer}
+.frete-opt.selected{border-color:#d4af37;background:#fffbe6}
+.pay-opt{padding:12px;background:#fff;border:1px solid #ddd;border-radius:25px;margin-top:8px;cursor:pointer;font-weight:900}
+.pay-opt.selected{background:#d4af37}
+.checkout{background:#111;color:#fff;padding:20px;border-radius:16px;margin-top:20px}
+.checkout input{border:0}
+</style></head>
+<body>
+<header><div class="logo">STORM LUXO<span>RELÓGIOS • TECNOLOGIA • ACESSÓRIOS</span></div><div>🛒 Carrinho</div></header>
+<div style="background:#111;color:#fff;padding:30px 20px"><h1 style="color:#d4af37">ESTILO, TECNOLOGIA E LUXO NO SEU PULSO.</h1><p style="margin-top:10px">Smartwatch Microwear S11 - R$ 149,90</p><p style="font-size:13px;color:#d4af37">📍 Envio de: Rua Benjamin Constant, 153, Sala 102 - Sé, SP - 01005-000</p></div>
+<div class="container"><div class="card">
+<h2>Smartwatch Microwear S11 - Série 11, 46mm</h2>
+<p style="margin:10px 0"><b>COR:</b> <button onclick="trocarCor('rose')" id="btnRose" style="padding:10px 16px;border-radius:20px;border:2px solid #111;background:#d4af37;font-weight:900">ROSÉ GOLD - 2 disp.</button> <button onclick="trocarCor('laranja')" id="btnLaranja" style="padding:10px 16px;border-radius:20px;border:2px solid #111;background:#fff;font-weight:900">LARANJA - 5 disp.</button></p>
+<p style="font-size:32px;font-weight:900">R$ 149,90</p>
+
+<div style="background:#f8f8f8;padding:16px;border-radius:12px;margin-top:20px">
+<strong>1 - CALCULAR FRETE - SUPER FRETE (REAL)</strong><br><small>De: <b>01005-000</b> para o CEP do cliente - Caixa 10x10x19 - 300g</small><br><br>
+<input id="cepDestino" placeholder="Digite o CEP - ex: 05814100">
+<button class="btn btn-dark" onclick="calcularFrete()">CALCULAR FRETE REAL</button>
+<div id="fretes"></div>
+</div>
+</div>
+
+<div class="checkout">
+<h3>2 - DADOS PARA ENTREGA + NOTA / ETIQUETA</h3>
+<input id="nome" placeholder="Nome completo *">
+<input id="cepCliente" placeholder="CEP *">
+<input id="telefone" placeholder="Telefone / WhatsApp *">
+<input id="cpf" placeholder="CPF *">
+<input id="email" placeholder="E-mail *">
+<h3 style="margin-top:16px">3 - PAGAMENTO - MERCADO PAGO</h3>
+<div class="pay-opt selected" onclick="selPay('PIX',this)">⚡ PIX</div>
+<div class="pay-opt" onclick="selPay('Cartão de Crédito',this)">💳 Cartão de Crédito</div>
+<div class="pay-opt" onclick="selPay('Cartão de Débito',this)">💳 Cartão de Débito</div>
+<div id="resumo" style="margin:14px 0;background:#222;padding:14px;border-radius:10px">Produto: S11 Rosé Gold - R$ 149,90<br>Frete: Selecione acima<br><b>Total: R$ 149,90</b></div>
+<button class="btn btn-gold" onclick="finalizar()">PAGAR COM MERCADO PAGO</button>
+<div id="comprovante" style="background:#fff;color:#111;padding:16px;border-radius:12px;margin-top:12px;display:none"></div>
+</div></div>
+
+<script>
+let cor='rose', freteValor=0, freteNome='Não selecionado', pagamento='PIX';
+function trocarCor(n){cor=n; document.getElementById('btnRose').style.background=n==='rose'?'#d4af37':'#fff'; document.getElementById('btnLaranja').style.background=n==='laranja'?'#d4af37':'#fff'; atualizarResumo();}
+async function calcularFrete(){
+  let cep=document.getElementById('cepDestino').value.replace(/\D/g,'');
+  if(cep.length!==8){alert('Digite um CEP com 8 números');return;}
+  document.getElementById('cepCliente').value=cep;
+  document.getElementById('fretes').innerHTML='Calculando frete real...';
+  try{
+    let res=await fetch('/.netlify/functions/frete?cep='+cep);
+    let dados=await res.json();
+    if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; }
+    document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join('');
+  }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; }
+}
+function selFrete(n,v,el){freteNome=n;freteValor=v;document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');atualizarResumo();}
+function selPay(n,el){pagamento=n;document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');atualizarResumo();}
+function atualizarResumo(){let nc=cor==='rose'?'Rosé Gold':'Laranja';let total=149.90+freteValor;document.getElementById('resumo').innerHTML=`Produto: S11 ${nc} - R$ 149,90<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br>Pagamento: ${pagamento}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`;}
+function finalizar(){
+  let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value;
+  if(!nome||!cep||!tel||!cpf||!email){alert('Preencha: Nome, CEP, Telefone, CPF e E-mail');return;}
+  let nc=cor==='rose'?'Rosé Gold':'Laranja'; let total=149.90+freteValor;
+  let c=document.getElementById('comprovante'); c.style.display='block';
+  c.innerHTML=`<b>✅ COMPROVANTE - STORM LUXO</b><br>Cliente: ${nome}<br>Telefone: ${tel}<br>CPF: ${cpf}<br>E-mail: ${email}<br>CEP: ${cep}<br><br>Produto: S11 ${nc} - R$ 149,90<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2)}<br>Pagamento: ${pagamento} via Mercado Pago<br><b>Total: R$ ${total.toFixed(2)}</b><br><br>Remetente: Rua Benjamin Constant, 153, Sala 102 - Sé, SP - 01005-000<br><small>Nota + Etiqueta geradas para a loja.</small>`;
+}
+atualizarResumo();
+</script></body></html>
