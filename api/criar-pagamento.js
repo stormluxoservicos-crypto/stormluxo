@@ -7,7 +7,8 @@ export default async function handler(req, res) {
     const cpfLimpo = String(cpf).replace(/\D/g,'');
     let body = {
       transaction_amount: valor,
-      description: 'Storm Luxo - Relógio',
+    description: 'Storm Luxo - Relógio',
+statement_descriptor: 'STORM LUXO',
       payer: {
         email: email,
         first_name: nome.split(' ')[0] || nome,
