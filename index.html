@@ -1,91 +1,193 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Storm Luxo - S11</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STORM LUXO - Relógios</title>
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script src="frete.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f5f5f5} header{background:#000;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}
-.logo{color:#d4af37;font-weight:900;font-size:26px}.logo span{color:#fff;font-size:11px;display:block}
-.container{max-width:1000px;margin:auto;padding:20px}
-.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
-.btn{width:100%;padding:16px;border-radius:12px;border:0;font-weight:900;cursor:pointer}
-.btn-dark{background:#000;color:#fff}.btn-gold{background:#d4af37;color:#000}
-.frete-opt{padding:12px;background:#fff;border:1px solid #eee;border-radius:8px;margin-top:8px;display:flex;justify-content:space-between;cursor:pointer}
-.frete-opt.selected{border-color:#d4af37;background:#fffbe6}
-.pay-opt{padding:12px;background:#fff;border:1px solid #ddd;border-radius:25px;margin-top:8px;cursor:pointer;font-weight:900}
-.pay-opt.selected{background:#d4af37}
-.checkout{background:#111;color:#fff;padding:20px;border-radius:16px;margin-top:20px}
-.checkout input{border:0}
-</style></head>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f5f5;color:#111}
+header{background:#000;color:#fff;padding:16px;text-align:center}
+header h1{letter-spacing:3px;font-size:22px}
+header p{font-size:13px;color:#ccc}
+.container{max-width:480px;margin:0 auto;padding:16px}
+.produto{background:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:16px}
+.produto img{width:100%;border-radius:12px;max-height:300px;object-fit:cover}
+.produto h2{margin:12px 0 4px}
+.preco{font-size:22px;font-weight:800;margin:8px 0}
+.preco s{font-size:14px;color:#888;font-weight:400}
+.btn{width:100%;padding:14px;background:#000;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn2{width:100%;padding:14px;background:#fff;color:#000;border:2px solid #000;border-radius:12px;font-weight:700;cursor:pointer;margin-top:8px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:16px}
+.card h3{margin-bottom:12px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;font-size:15px}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.item-carrinho{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.total{font-size:18px;font-weight:800;text-align:right;margin-top:10px}
+.badge{background:#e8f5e9;color:#1b7a2e;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-block}
+</style>
+</head>
 <body>
-<header><div class="logo">STORM LUXO<span>RELÓGIOS • TECNOLOGIA • ACESSÓRIOS</span></div><div>🛒 Carrinho</div></header>
-<div style="background:#111;color:#fff;padding:30px 20px"><h1 style="color:#d4af37">ESTILO, TECNOLOGIA E LUXO NO SEU PULSO.</h1><p style="margin-top:10px">Smartwatch Microwear S11 - R$ 149,90</p><p style="font-size:13px;color:#d4af37">📍 Envio de: Rua Benjamin Constant, 153, Sala 102 - Sé, SP - 01005-000</p></div>
-<div class="container"><div class="card">
-<h2>Smartwatch Microwear S11 - Série 11, 46mm</h2>
-<p style="margin:10px 0"><b>COR:</b> <button onclick="trocarCor('rose')" id="btnRose" style="padding:10px 16px;border-radius:20px;border:2px solid #111;background:#d4af37;font-weight:900">ROSÉ GOLD - 2 disp.</button> <button onclick="trocarCor('laranja')" id="btnLaranja" style="padding:10px 16px;border-radius:20px;border:2px solid #111;background:#fff;font-weight:900">LARANJA - 5 disp.</button></p>
-<p style="font-size:32px;font-weight:900">R$ 149,90</p>
+<header>
+<h1>STORM LUXO ⌚</h1>
+<p>Relógios Premium • Envio para todo o Brasil</p>
+</header>
 
-<div style="background:#f8f8f8;padding:16px;border-radius:12px;margin-top:20px">
-<strong>1 - CALCULAR FRETE - SUPER FRETE (REAL)</strong><br><small>De: <b>01005-000</b> para o CEP do cliente - Caixa 10x10x19 - 300g</small><br><br>
-<input id="cepDestino" placeholder="Digite o CEP - ex: 05814100">
-<button class="btn btn-dark" onclick="calcularFrete()">CALCULAR FRETE REAL</button>
-<div id="fretes"></div>
-</div>
-</div>
+<div class="container">
+  <div class="produto">
+    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800" alt="Relógio Storm Luxo">
+    <h2>Relógio Storm Luxo - Preto Premium</h2>
+    <p style="font-size:13px;color:#666">Pulseira em aço • Resistente à água • Garantia 12 meses</p>
+    <div class="preco"><s>R$ 299,90</s> R$ 149,90</div>
+    <span class="badge">🔥 Mais vendido</span>
+    <button class="btn" onclick="adicionarCarrinho()">ADICIONAR AO CARRINHO</button>
+  </div>
 
-<div class="checkout">
-<h3>2 - DADOS PARA ENTREGA + NOTA / ETIQUETA</h3>
-<input id="nome" placeholder="Nome completo *">
-<input id="cepCliente" placeholder="CEP *">
-<input id="telefone" placeholder="Telefone / WhatsApp *">
-<input id="cpf" placeholder="CPF *">
-<input id="email" placeholder="E-mail *">
-<h3 style="margin-top:16px">3 - PAGAMENTO - MERCADO PAGO</h3>
-<div class="pay-opt selected" onclick="selPay('PIX',this)">⚡ PIX</div>
-<div class="pay-opt" onclick="selPay('Cartão de Crédito',this)">💳 Cartão de Crédito</div>
-<div class="pay-opt" onclick="selPay('Cartão de Débito',this)">💳 Cartão de Débito</div>
-<div id="resumo" style="margin:14px 0;background:#222;padding:14px;border-radius:10px">Produto: S11 Rosé Gold - R$ 149,90<br>Frete: Selecione acima<br><b>Total: R$ 149,90</b></div>
-<button class="btn btn-gold" onclick="finalizar()">PAGAR COM MERCADO PAGO</button>
-<div id="comprovante" style="background:#fff;color:#111;padding:16px;border-radius:12px;margin-top:12px;display:none"></div>
-</div></div>
+  <div class="card">
+    <h3>🛒 Seu Carrinho</h3>
+    <div id="listaCarrinho"><p style="color:#888;font-size:14px">Carrinho vazio</p></div>
+    <div class="total" id="totalCarrinho">Total: R$ 0,00</div>
+  </div>
+
+  <div class="card">
+    <h3>📦 Seus Dados</h3>
+    <label>Nome completo</label><input id="nome" placeholder="Ex: Gabriel Santos">
+    <label>Telefone / WhatsApp</label><input id="tel" placeholder="(11) 99999-9999">
+    <label>CPF</label><input id="cpf" placeholder="000.000.000-00" inputmode="numeric">
+    <label>E-mail</label><input id="email" placeholder="seu@email.com" type="email">
+    <label>CEP</label><input id="cep" placeholder="00000-000" onblur="buscarCEP()">
+    <label>Endereço</label><input id="endereco" placeholder="Rua, Avenida...">
+    <div class="row"><div><label>Número</label><input id="numero" placeholder="123"></div><div><label>Bairro</label><input id="bairro" placeholder="Bairro"></div></div>
+    <div class="row"><div><label>Cidade</label><input id="cidade" placeholder="Cidade"></div><div><label>UF</label><input id="uf" placeholder="SP"></div></div>
+    <div id="freteArea" style="font-size:14px;margin:6px 0;color:#333"></div>
+  </div>
+
+  <button class="btn" onclick="finalizar()" style="font-size:16px;padding:16px">FINALIZAR COMPRA E PAGAR</button>
+  <p style="text-align:center;font-size:12px;color:#888;margin-top:10px">🔒 Pagamento 100% seguro • PIX e Cartão</p>
+</div>
 
 <script>
-let cor='rose', freteValor=0, freteNome='Não selecionado', pagamento='PIX';
-function trocarCor(n){cor=n; document.getElementById('btnRose').style.background=n==='rose'?'#d4af37':'#fff'; document.getElementById('btnLaranja').style.background=n==='laranja'?'#d4af37':'#fff'; atualizarResumo();}
-async function calcularFrete(){
-  let cep=document.getElementById('cepDestino').value.replace(/\D/g,'');
-  if(cep.length!==8){alert('Digite um CEP com 8 números');return;}
-  document.getElementById('cepCliente').value=cep;
-  document.getElementById('fretes').innerHTML='Calculando frete real...';
-  try{
-    let res=await fetch('/.netlify/functions/frete?cep='+cep);
-    let dados=await res.json();
-    if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; }
-    document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join('');
-  }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; }
+// ===== CONFIG - TROQUE SUA PUBLIC KEY AQUI =====
+const MP_PUBLIC_KEY = 'SUA_PUBLIC_KEY_AQUI';
+
+// ===== CARRINHO =====
+let carrinho = JSON.parse(localStorage.getItem('carrinho')||'[]');
+function salvarCarrinho(){ localStorage.setItem('carrinho', JSON.stringify(carrinho)); renderCarrinho(); }
+function adicionarCarrinho(){
+  const achou = carrinho.find(i=>i.nome==='Relógio Storm Luxo - Preto Premium');
+  if(achou) achou.qtd++;
+  else carrinho.push({nome:'Relógio Storm Luxo - Preto Premium', qtd:1, preco:149.90});
+  salvarCarrinho();
+  alert('Adicionado ao carrinho!');
 }
-function selFrete(n,v,el){freteNome=n;freteValor=v;document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');atualizarResumo();}
-function selPay(n,el){pagamento=n;document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');atualizarResumo();}
-function atualizarResumo(){let nc=cor==='rose'?'Rosé Gold':'Laranja';let total=149.90+freteValor;document.getElementById('resumo').innerHTML=`Produto: S11 ${nc} - R$ 149,90<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br>Pagamento: ${pagamento}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`;}
-async function finalizar(){
-  const nome=document.getElementById('nome')?.value||'';
-  const email=document.getElementById('email')?.value||'';
-  const cpf=document.getElementById('cpf')?.value||'';
-  const telefone=document.getElementById('tel')?.value||document.getElementById('telefone')?.value||'';
-  if(!nome||!email||!cpf){alert('Preencha Nome, CEP, Telefone, CPF e E-mail');return;}
-  let itens=[];
+function removerItem(idx){ carrinho.splice(idx,1); salvarCarrinho(); }
+function renderCarrinho(){
+  const el=document.getElementById('listaCarrinho');
+  if(!carrinho.length){ el.innerHTML='<p style="color:#888;font-size:14px">Carrinho vazio</p>'; }
+  else{
+    el.innerHTML=carrinho.map((i,idx)=>`<div class="item-carrinho"><span>${i.qtd}x ${i.nome}</span><span>R$ ${(i.preco*i.qtd).toFixed(2).replace('.',',')} <button onclick="removerItem(${idx})" style="border:0;background:none;color:red;cursor:pointer">✕</button></span></div>`).join('');
+  }
+  const total=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  document.getElementById('totalCarrinho').textContent='Total: R$ '+total.toFixed(2).replace('.',',');
+}
+renderCarrinho();
+
+// ===== CEP =====
+async function buscarCEP(){
+  const cep=document.getElementById('cep').value.replace(/\D/g,'');
+  if(cep.length!==8) return;
   try{
-    const cart=JSON.parse(localStorage.getItem('carrinho')||localStorage.getItem('cart')||'[]');
-    itens=cart.map(i=>({nome:i.nome||i.title||'Produto Storm Luxo',qtd:i.qtd||i.quantidade||1,preco:Number(i.preco||i.price||149.90)}));
+    const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const d=await r.json();
+    if(!d.erro){
+      document.getElementById('endereco').value=d.logradouro||'';
+      document.getElementById('bairro').value=d.bairro||'';
+      document.getElementById('cidade').value=d.localidade||'';
+      document.getElementById('uf').value=d.uf||'';
+      // Se seu frete.js tiver função de frete, ela é chamada aqui
+      if(typeof calcularFrete==='function'){ calcularFrete(cep); }
+    }
   }catch(e){}
-  if(!itens.length){itens=[{nome:document.getElementById('cor')?.value==='rose'?'Relógio Storm Luxo Rosé Gold':'Relógio Storm Luxo Laranja',qtd:1,preco:149.90}];}
-  const total=itens.reduce((s,i)=>s+i.preco*i.qtd,0);
-  try{
-    const res=await fetch('/.netlify/functions/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,cpf,telefone,itens,total})});
-    const data=await res.json();
-    if(data.init_point){window.location.href=data.init_point;}else{alert('Erro no pagamento: '+JSON.stringify(data));}
-  }catch(e){alert('Erro ao conectar com Mercado Pago: '+e.message);}
 }
-atualizarResumo();
-</script></body></html>
+
+// ===== PAGAMENTO - PIX + CARTÃO IGUAL SHOPEE =====
+async function finalizar(){
+  const nome=document.getElementById('nome').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const cpf=document.getElementById('cpf').value.trim();
+  const telefone=document.getElementById('tel').value.trim();
+  if(!nome||!email||!cpf){ alert('Preencha Nome, CPF e E-mail antes de finalizar'); return; }
+  if(!carrinho.length){ alert('Seu carrinho está vazio'); return; }
+
+  const itens=carrinho.map(i=>({nome:i.nome,qtd:i.qtd,preco:Number(i.preco)}));
+  const total=itens.reduce((s,i)=>s+i.preco*i.qtd,0);
+  const dadosBase={nome,email,cpf,telefone,itens,total};
+
+  let modal=document.getElementById('payModal');
+  if(modal) modal.remove();
+  modal=document.createElement('div');
+  modal.id='payModal';
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  modal.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;max-width:380px;width:100%;color:#111">
+    <h2 style="margin:0 0 6px;text-align:center">Como quer pagar?</h2>
+    <p style="text-align:center;margin:0 0 14px">Total: <b>R$ ${total.toFixed(2).replace('.',',')}</b></p>
+    <button id="btnPix" style="width:100%;padding:14px;background:#000;color:#fff;border:0;border-radius:10px;font-weight:700;margin-bottom:10px;cursor:pointer">PIX - QR Code na hora</button>
+    <button id="btnCard" style="width:100%;padding:14px;background:#fff;color:#000;border:2px solid #000;border-radius:10px;font-weight:700;cursor:pointer">CARTÃO DE CRÉDITO</button>
+    <div id="cardForm" style="display:none;margin-top:14px">
+      <input id="ccNum" placeholder="Número do cartão" inputmode="numeric" />
+      <input id="ccNome" placeholder="Nome no cartão" />
+      <div style="display:flex;gap:8px"><input id="ccVal" placeholder="MM/AA" /><input id="ccCvv" placeholder="CVV" /></div>
+      <select id="ccParc"><option value="1">1x de R$ ${total.toFixed(2).replace('.',',')} sem juros</option></select>
+      <button id="btnPagarCard" style="width:100%;padding:14px;background:#000;color:#fff;border:0;border-radius:10px;font-weight:700;margin-top:10px;cursor:pointer">PAGAR R$ ${total.toFixed(2).replace('.',',')} NO CARTÃO</button>
+      <p style="font-size:11px;color:#888;text-align:center;margin-top:8px">Pagamento seguro, processado pelo Mercado Pago.</p>
+    </div>
+    <div id="pixArea" style="display:none;margin-top:14px;text-align:center"></div>
+    <button onclick="document.getElementById('payModal').remove()" style="margin-top:12px;width:100%;background:none;border:0;color:#666;text-decoration:underline;cursor:pointer">Fechar</button>
+  </div>`;
+  document.body.appendChild(modal);
+
+  document.getElementById('btnPix').onclick=async()=>{
+    const btn=document.getElementById('btnPix'); btn.textContent='Gerando PIX...';
+    try{
+      const r=await fetch('/.netlify/functions/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dadosBase,tipo:'pix'})});
+      const d=await r.json();
+      if(!d.qr_code){ alert('Erro no PIX: '+JSON.stringify(d)); btn.textContent='PIX - QR Code na hora'; return; }
+      const area=document.getElementById('pixArea'); area.style.display='block';
+      area.innerHTML=`<img src="data:image/png;base64,${d.qr_code_base64}" style="width:200px;height:200px;margin:0 auto;display:block"/><p style="font-size:13px;margin:10px 0 6px">Ou copie o código:</p><input id="pixCopia" value="${d.qr_code}" readonly style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:11px"/><button onclick="navigator.clipboard.writeText(document.getElementById('pixCopia').value);alert('Código PIX copiado!')" style="width:100%;padding:12px;background:#000;color:#fff;border:0;border-radius:10px;margin-top:8px;font-weight:700;cursor:pointer">COPIAR CÓDIGO PIX</button><p style="font-size:12px;color:#666;margin-top:8px">Após pagar, seu pedido é confirmado automaticamente.</p>`;
+      btn.textContent='PIX - QR Code na hora';
+    }catch(e){ alert('Erro: '+e.message); btn.textContent='PIX - QR Code na hora'; }
+  };
+
+  document.getElementById('btnCard').onclick=()=>{ document.getElementById('cardForm').style.display='block'; };
+
+  document.getElementById('btnPagarCard').onclick=async()=>{
+    const btn=document.getElementById('btnPagarCard'); btn.textContent='Processando...';
+    try{
+      const mp=new MercadoPago(MP_PUBLIC_KEY,{locale:'pt-BR'});
+      const num=document.getElementById('ccNum').value.replace(/\D/g,'');
+      const val=document.getElementById('ccVal').value.split('/');
+      const tokenResp=await mp.createCardToken({
+        cardNumber:num,
+        cardholderName:document.getElementById('ccNome').value,
+        cardExpirationMonth:val[0],
+        cardExpirationYear:'20'+val[1],
+        securityCode:document.getElementById('ccCvv').value,
+        identificationType:'CPF',
+        identificationNumber:String(cpf).replace(/\D/g,'')
+      });
+      if(!tokenResp||tokenResp.error){ alert('Cartão inválido, confira número, validade e CVV'); btn.textContent='PAGAR NO CARTÃO'; return; }
+      const r=await fetch('/.netlify/functions/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dadosBase,tipo:'cartao',token:tokenResp.id,parcelas:1})});
+      const d=await r.json();
+      if(d.status==='approved'){ alert('Pagamento aprovado! Pedido confirmado.'); document.getElementById('payModal').remove(); carrinho=[]; salvarCarrinho(); }
+      else if(d.status==='in_process'||d.status==='pending'){ alert('Pagamento em análise, vamos confirmar em breve!'); document.getElementById('payModal').remove(); }
+      else{ alert('Pagamento recusado: '+(d.status_detail||d.status)); btn.textContent='PAGAR NO CARTÃO'; }
+    }catch(e){ alert('Erro no cartão: '+e.message); btn.textContent='PAGAR NO CARTÃO'; }
+  };
+}
+</script>
+</body>
+</html>
