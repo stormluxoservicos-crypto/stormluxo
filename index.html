@@ -71,10 +71,7 @@ label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 </div>
 
 <script>
-// ===== CONFIG - JÁ COM SUA PUBLIC KEY =====
 const MP_PUBLIC_KEY = 'APP_USR-4fa79dfa-fde2-4b3e-8a3b-17b3ad73d28b';
-
-// ===== CARRINHO =====
 let carrinho = JSON.parse(localStorage.getItem('carrinho')||'[]');
 function salvarCarrinho(){ localStorage.setItem('carrinho', JSON.stringify(carrinho)); renderCarrinho(); }
 function adicionarCarrinho(){
@@ -95,8 +92,6 @@ function renderCarrinho(){
   document.getElementById('totalCarrinho').textContent='Total: R$ '+total.toFixed(2).replace('.',',');
 }
 renderCarrinho();
-
-// ===== CEP =====
 async function buscarCEP(){
   const cep=document.getElementById('cep').value.replace(/\D/g,'');
   if(cep.length!==8) return;
@@ -112,8 +107,6 @@ async function buscarCEP(){
     }
   }catch(e){}
 }
-
-// ===== PAGAMENTO - PIX + CARTÃO IGUAL SHOPEE =====
 async function finalizar(){
   const nome=document.getElementById('nome').value.trim();
   const email=document.getElementById('email').value.trim();
@@ -121,11 +114,9 @@ async function finalizar(){
   const telefone=document.getElementById('tel').value.trim();
   if(!nome||!email||!cpf){ alert('Preencha Nome, CPF e E-mail antes de finalizar'); return; }
   if(!carrinho.length){ alert('Seu carrinho está vazio'); return; }
-
   const itens=carrinho.map(i=>({nome:i.nome,qtd:i.qtd,preco:Number(i.preco)}));
   const total=itens.reduce((s,i)=>s+i.preco*i.qtd,0);
   const dadosBase={nome,email,cpf,telefone,itens,total};
-
   let modal=document.getElementById('payModal');
   if(modal) modal.remove();
   modal=document.createElement('div');
@@ -148,11 +139,10 @@ async function finalizar(){
     <button onclick="document.getElementById('payModal').remove()" style="margin-top:12px;width:100%;background:none;border:0;color:#666;text-decoration:underline;cursor:pointer">Fechar</button>
   </div>`;
   document.body.appendChild(modal);
-
   document.getElementById('btnPix').onclick=async()=>{
     const btn=document.getElementById('btnPix'); btn.textContent='Gerando PIX...';
     try{
-      const r=await fetch('/.netlify/functions/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dadosBase,tipo:'pix'})});
+      const r=await fetch('/api/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dadosBase,tipo:'pix'})});
       const d=await r.json();
       if(!d.qr_code){ alert('Erro no PIX: '+JSON.stringify(d)); btn.textContent='PIX - QR Code na hora'; return; }
       const area=document.getElementById('pixArea'); area.style.display='block';
@@ -160,9 +150,7 @@ async function finalizar(){
       btn.textContent='PIX - QR Code na hora';
     }catch(e){ alert('Erro: '+e.message); btn.textContent='PIX - QR Code na hora'; }
   };
-
   document.getElementById('btnCard').onclick=()=>{ document.getElementById('cardForm').style.display='block'; };
-
   document.getElementById('btnPagarCard').onclick=async()=>{
     const btn=document.getElementById('btnPagarCard'); btn.textContent='Processando...';
     try{
@@ -179,7 +167,7 @@ async function finalizar(){
         identificationNumber:String(cpf).replace(/\D/g,'')
       });
       if(!tokenResp||tokenResp.error){ alert('Cartão inválido, confira número, validade e CVV'); btn.textContent='PAGAR NO CARTÃO'; return; }
-      const r=await fetch('/.netlify/functions/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dadosBase,tipo:'cartao',token:tokenResp.id,parcelas:1})});
+      const r=await fetch('/api/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dadosBase,tipo:'cartao',token:tokenResp.id,parcelas:1})});
       const d=await r.json();
       if(d.status==='approved'){ alert('Pagamento aprovado! Pedido confirmado.'); document.getElementById('payModal').remove(); carrinho=[]; salvarCarrinho(); }
       else if(d.status==='in_process'||d.status==='pending'){ alert('Pagamento em análise, vamos confirmar em breve!'); document.getElementById('payModal').remove(); }
