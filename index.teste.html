@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storm Luxo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff5f5}
+.topo-banner{background:#000;color:#fff;padding:20px 20px 24px;text-align:center}
+.topo-banner img{width:170px;height:170px;object-fit:cover;border-radius:50%;border:3px solid #d4af37;display:block;margin:0 auto}
+.topo-banner p{margin-top:12px;font-size:15px;color:#fff;line-height:1.5}
+.topo-banner small{color:#d4af37;font-weight:700}
+header{background:#111;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{color:#d4af37;font-weight:900;font-size:20px}.logo span{color:#fff;font-size:10px;display:block}
+.container{max-width:1100px;margin:auto;padding:20px}
+input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
+.btn{width:100%;padding:16px;border-radius:12px;border:0;font-weight:900;cursor:pointer}
+.btn-dark{background:#000;color:#fff}.btn-gold{background:#d4af37;color:#000}
+.pesquisa-wrap{max-width:800px;margin:18px auto 10px;padding:0 15px}
+.pesquisa-wrap input{width:100%;padding:14px 18px;border-radius:30px;border:2px solid #d4af37;background:#fff;font-size:15px;outline:none}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 15px 16px}
+.filtro{padding:9px 16px;border-radius:25px;border:1.5px solid #d4af37;background:#fff;color:#111;font-weight:800;cursor:pointer;font-size:14px}
+.filtro.active{background:#000;color:#d4af37;border-color:#000}
+.destaques-titulo{text-align:center;font-size:22px;font-weight:900;margin:10px 0 14px}
+.grid-destaques{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:600px){.grid-destaques{grid-template-columns:1fr 1fr;gap:10px}}
+.card-prod{background:#fff;border:1.5px solid #e8b4b4;border-radius:16px;padding:12px;text-align:center;position:relative;display:flex;flex-direction:column;cursor:pointer}
+.card-prod img{width:100%;height:200px;object-fit:contain;border-radius:10px;background:#fff}
+@media(max-width:600px){.card-prod img{height:150px}}
+.badge-top{position:absolute;top:10px;left:10px;background:#ffcc00;color:#111;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:900}
+.card-prod h3{font-size:15px;margin:10px 0 6px;line-height:1.3;min-height:38px}
+.card-prod p{font-size:12px;color:#666;line-height:1.4;min-height:32px}
+.preco-destaque{color:#c00;font-size:20px;font-weight:900;margin:8px 0}
+.preco-antigo-destaque{color:#888;text-decoration:line-through;font-size:13px;display:block}
+.btn-comprar{background:#22b355;color:#fff;border:0;padding:11px 18px;border-radius:25px;font-weight:900;cursor:pointer;margin-top:auto}
+.sem-resultado{text-align:center;padding:20px;color:#888;display:none;grid-column:1/-1}
+.cart-btn{cursor:pointer;background:#222;padding:8px 14px;border-radius:20px;font-weight:900}
+.cart-drawer{position:fixed;top:0;right:0;width:360px;max-width:95%;height:100%;background:#fff;z-index:99;padding:20px;box-shadow:-5px 0 20px rgba(0,0,0,.3);display:none;overflow:auto}
+.cart-item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:12px}
+.qty-btn{padding:6px 12px;border-radius:8px;border:1px solid #ddd;background:#f5f5f5;font-weight:900;cursor:pointer}
+.remove-btn{background:#ffeded;color:#c00;border:0;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;margin-top:8px;width:100%}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:98;display:none}
+.frete-opt{padding:12px;background:#fff;border:1px solid #eee;border-radius:8px;margin-top:8px;display:flex;justify-content:space-between;cursor:pointer}
+.frete-opt.selected{border-color:#d4af37;background:#fffbe6}
+.produto-aba{position:fixed;inset:0;background:#fff;z-index:100;display:none;overflow:auto}
+.produto-aba-conteudo{max-width:800px;margin:auto;padding:20px;padding-bottom:100px}
+.thumb{width:80px;height:80px;object-fit:contain;background:#fff;padding:4px;border-radius:10px;border:2px solid #eee;cursor:pointer}
+.thumb.selected{border-color:#d4af37}
+.desc{color:#333;line-height:1.6;font-size:14px}
+.desc h3{margin:14px 0 6px;color:#111}
+.desc ul{margin-left:18px;margin-bottom:8px}
+.cor-btn{padding:10px 16px;border-radius:20px;border:2px solid #111;background:#fff;font-weight:900;cursor:pointer;margin:2px}
+.cor-btn.active{background:#d4af37}
+.aviso{background:#fff3cd;border:1px solid #ffe69c;padding:12px;border-radius:10px;font-size:13px;margin-top:10px}
+.preco-antigo{text-decoration:line-through;color:#888;font-size:18px}
+.btn-voltar{background:#f5f5f5;border:0;padding:10px 16px;border-radius:20px;font-weight:900;cursor:pointer;margin-bottom:12px}
+.checkout-modal{position:fixed;inset:0;background:#fff;z-index:110;display:none;overflow:auto}
+.checkout-conteudo{max-width:600px;margin:auto;padding:20px}
+.passos{display:flex;gap:6px;margin:14px 0}
+.passo{flex:1;text-align:center;padding:10px;border-radius:20px;background:#eee;font-size:13px;font-weight:900}
+.passo.active{background:#000;color:#d4af37}
+.pay-opt{padding:14px;background:#fff;color:#000;border:1.5px solid #ddd;border-radius:25px;margin-top:8px;cursor:pointer;font-weight:900;text-align:center}
+.pay-opt.selected{background:#d4af37;color:#000;border-color:#d4af37}
+.parcela-opt{padding:12px;background:#fff;border:1.5px solid #ddd;border-radius:12px;margin-top:8px;cursor:pointer;font-weight:700}
+.parcela-opt.selected{background:#fffbe6;border-color:#d4af37}
+.resumo-box{background:#111;color:#fff;padding:16px;border-radius:12px;margin:14px 0;line-height:1.6}
+.foto-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;padding:16px}
+.foto-modal img{max-width:95%;max-height:75vh;object-fit:contain;border-radius:12px;background:#fff;padding:8px}
+.foto-controles{display:flex;gap:10px;align-items:center;margin-top:14px}
+.foto-btn{background:#fff;border:0;width:48px;height:48px;border-radius:50%;font-size:22px;font-weight:900;cursor:pointer}
+.foto-fechar{position:absolute;top:16px;right:16px;background:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:20px;font-weight:900;cursor:pointer}
+.foto-contador{color:#fff;font-weight:900;margin-top:10px}
+.linha2{display:flex;gap:8px}
+.linha2 input:first-child{flex:3}
+.linha2 input:last-child{flex:1}
+</style></head>
+<body>
+<div class="overlay" id="overlay" onclick="fecharTudo()"></div>
+
+<div class="topo-banner">
+<img src="https://i.postimg.cc/K8M5m8Y2/Whats-App-Image-2026-09-03-at-15-54-30.jpg" alt="Storm Luxo">
+<p>⌚ Relógios • Tecnologia • Acessórios<br><small>Estilo, tecnologia e luxo no seu pulso. | São Paulo - SP</small></p>
+</div>
+
+<header><div class="logo">STORM LUXO<span>RELÓGIOS • TECNOLOGIA • ACESSÓRIOS</span></div><div class="cart-btn" onclick="abrirCarrinho()">🛒 Carrinho (<span id="cartCount">0</span>)</div></header>
+
+<div class="pesquisa-wrap">
+<input id="busca" oninput="pesquisar()" placeholder="🔍 Pesquise seu produto aqui... Ex: S11, Mini, Smartwatch">
+</div>
+
+<div class="filtros">
+<button class="filtro active" onclick="filtrar('todos',this)">✨ Todos</button>
+<button class="filtro" onclick="filtrar('smartwatch',this)">⌚ Smartwatch</button>
+<button class="filtro" onclick="filtrar('mais-vendidos',this)">🔥 Mais Vendidos</button>
+<button class="filtro" onclick="filtrar('promocao',this)">🏷️ Promoção</button>
+<button class="filtro" onclick="filtrar('novidade',this)">🆕 Novidade</button>
+</div>
+
+<div class="container">
+<h2 class="destaques-titulo">✨ DESTAQUES ✨</h2>
+<div class="grid-destaques" id="gridDestaques">
+<div class="card-prod" data-nome="smartwatch microwear s11 46mm serie 11 rose laranja" data-cat="smartwatch mais-vendidos" onclick="abrirProduto('s11')">
+<span class="badge-top">🔥 MAIS VENDIDO</span>
+<img src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
+<h3>Smartwatch Microwear S11 46mm Série 11</h3>
+<p>Responde WhatsApp, ligações, IA, saúde e +100 esportes</p>
+<span class="preco-antigo-destaque"></span>
+<div class="preco-destaque">R$ 149,90</div>
+<button class="btn-comprar" onclick="event.stopPropagation();abrirProduto('s11')">🛒 Comprar Agora</button>
+</div>
+<div class="card-prod" data-nome="smartwatch microwear s11 mini 42mm serie 11 branco preto rose" data-cat="smartwatch promocao novidade" onclick="abrirProduto('mini')">
+<span class="badge-top">🆕 NOVIDADE</span>
+<img src="https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp">
+<h3>Smartwatch Microwear S11 Mini 42mm</h3>
+<p>Mini 42mm, WhatsApp, IA ChatGPT, IP68, 2 pulseiras</p>
+<span class="preco-antigo-destaque">De R$ 199,90</span>
+<div class="preco-destaque">R$ 169,90</div>
+<button class="btn-comprar" onclick="event.stopPropagation();abrirProduto('mini')">🛒 Comprar Agora</button>
+</div>
+<div class="sem-resultado" id="semResultado">😢 Nenhum produto encontrado.<br>Tente: S11, Mini, Smartwatch</div>
+</div>
+<p style="text-align:center;color:#888;font-size:13px;margin-top:20px">👆 Toque no produto para ver fotos, descrição, cores e estoque</p>
+</div>
+
+<div class="cart-drawer" id="cartDrawer">
+<h3>🛒 Seu Carrinho</h3>
+<div id="cartItems"></div>
+<div style="background:#f8f8f8;padding:14px;border-radius:12px;margin-top:16px">
+<strong>📦 Calcular Frete</strong><br><small>De: 01005-000 - Caixa 10x10x19 - 300g</small>
+<input id="cepDestino" placeholder="Digite seu CEP - ex: 05814100">
+<button class="btn btn-dark" onclick="calcularFrete()">CALCULAR FRETE</button>
+<div id="fretes"></div>
+</div>
+<div id="cartResumo" style="background:#111;color:#fff;padding:14px;border-radius:12px;margin-top:14px;line-height:1.7"></div>
+<button class="btn btn-gold" style="margin-top:12px" onclick="fecharCarrinho()">CONTINUAR COMPRANDO</button>
+<button class="btn" style="background:#22b355;color:#fff;margin-top:8px" onclick="irParaCheckout()">💰 COMPRAR AGORA</button>
+</div>
+
+<div class="produto-aba" id="produtoAba">
+<div class="produto-aba-conteudo" id="produtoConteudo"></div>
+</div>
+
+<div class="foto-modal" id="fotoModal">
+<button class="foto-fechar" onclick="fecharFoto()">✕</button>
+<img id="fotoGrande" src="">
+<div class="foto-controles">
+<button class="foto-btn" onclick="trocarFotoGaleria(-1)">←</button>
+<button class="foto-btn" onclick="trocarFotoGaleria(1)">→</button>
+</div>
+<div class="foto-contador" id="fotoContador"></div>
+<p style="color:#ccc;font-size:13px;margin-top:6px">👆 Aperte na foto ou nas setas para passar • Aperte ✕ para fechar</p>
+</div>
+
+<div class="checkout-modal" id="checkoutModal">
+<div class="checkout-conteudo">
+<button class="btn-voltar" onclick="voltarParaCarrinho()">← Voltar para o Carrinho</button>
+<h2>Finalizar Compra</h2>
+<div class="passos">
+<div class="passo active" id="passo1Label">1 - Entrega</div>
+<div class="passo" id="passo2Label">2 - Pagamento</div>
+<div class="passo" id="passo3Label">3 - Finalizar</div>
+</div>
+
+<!-- ETAPA 1 - ENTREGA COM RUA E NÚMERO -->
+<div id="etapa1">
+<h3>📦 1 - Dados para Entrega</h3>
+<input id="nome" placeholder="Nome completo *">
+<input id="telefone" placeholder="Telefone / WhatsApp *">
+<input id="cpf" placeholder="CPF *">
+<input id="email" placeholder="E-mail *">
+<input id="cepCliente" placeholder="CEP *">
+<input id="rua" placeholder="Rua / Avenida *">
+<div class="linha2">
+<input id="numero" placeholder="Nº da casa *">
+<input id="complemento" placeholder="Compl. (opcional)">
+</div>
+<input id="bairro" placeholder="Bairro *">
+<button class="btn btn-dark" style="margin-top:10px" onclick="proximaEtapa(2)">CONTINUAR PARA PAGAMENTO →</button>
+</div>
+
+<!-- ETAPA 2 - PAGAMENTO + PARCELAS -->
+<div id="etapa2" style="display:none">
+<h3>💳 2 - Forma de Pagamento</h3>
+<div class="pay-opt selected" onclick="selPay('PIX',this)">⚡ PIX</div>
+<div class="pay-opt" onclick="selPay('Cartão de Crédito',this)">💳 Cartão de Crédito</div>
+<div class="pay-opt" onclick="selPay('Cartão de Débito',this)">💳 Cartão de Débito</div>
+
+<div id="boxParcelas" style="display:none;margin-top:14px">
+<h3>📅 Parcelas no Cartão de Crédito</h3>
+<p id="regraParcelas" style="font-size:13px;color:#666;margin-bottom:6px"></p>
+<div id="listaParcelas"></div>
+</div>
+
+<div id="resumoCheckout" class="resumo-box"></div>
+<button class="btn" style="background:#eee;color:#000" onclick="proximaEtapa(1)">← Voltar para Entrega</button>
+<button class="btn btn-dark" style="margin-top:8px" onclick="proximaEtapa(3)">CONTINUAR →</button>
+</div>
+
+<!-- ETAPA 3 -->
+<div id="etapa3" style="display:none">
+<h3>✅ 3 - Revisar e Finalizar</h3>
+<div id="resumoFinal" class="resumo-box"></div>
+<button class="btn" style="background:#eee;color:#000" onclick="proximaEtapa(2)">← Voltar para Pagamento</button>
+<button class="btn btn-gold" style="margin-top:8px" onclick="finalizar()">FINALIZAR COMPRA</button>
+<div id="comprovante" style="background:#f5f5f5;color:#111;padding:16px;border-radius:12px;margin-top:12px;display:none"></div>
+</div>
+</div>
+</div>
+
+<script>
+let produtos = {
+  s11: {
+    nome:'Smartwatch Microwear S11 - Série 11, 46mm',
+    preco:149.90, precoAntigo:'',
+    fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp'],
+    cores:[{id:'rose',nome:'Rosé Gold',estoque:2},{id:'laranja',nome:'Laranja',estoque:5}],
+    descricao:`<p><b>Relógio Smartwatch Microwear S11 Série 11 – Responde Mensagens, IP67</b></p>
+    <p style="margin-top:8px">O Smartwatch Série 11 é um relógio inteligente moderno, completo e multifuncional, que une conectividade, saúde e estilo em um só dispositivo.</p>
+    <p style="margin-top:8px"><b>Destaque:</b> Responde WhatsApp no relógio – visualize e responda mensagens por texto e voz no pulso.</p>
+    <h3>Funções Inteligentes</h3><ul><li>WhatsApp no relógio: envia e responde mensagens por texto e voz</li><li>Faz e recebe ligações via Bluetooth</li><li>Assistente de voz (Siri / Google) + IA: ChatGPT, DeepSeek e Grok</li><li>Notificações em tempo real: chamadas, SMS, WhatsApp e redes sociais</li><li>Agenda telefônica, controle de música e câmera do celular</li><li>Função SOS de emergência</li></ul>
+    <h3>Monitoramento de Saúde</h3><ul><li>Frequência cardíaca, pressão arterial, SpO2</li><li>Monitor de sono, estresse, respiração e ciclo feminino</li></ul>
+    <h3>Esportes e Bem-estar</h3><ul><li>Mais de 100 modalidades esportivas, GPS dinâmico, bússola</li><li>Treino antiestresse e respiração guiada</li></ul>
+    <h3>Especificações Técnicas</h3><ul><li>Sistema: Série S26 | Processador: JL7012F7</li><li>Tela: 2.08” HD 468x548px, 346PPI, 60Hz, multitoque</li><li>Bluetooth 5.0 + 3.0 | Bateria: 375–450mAh, até 5 dias, carregamento magnético em 2h</li><li>Compatível: Android 4.4+ / iOS 9.0+</li><li>IP67 – resistente a respingos, suor, chuva leve e poeira.</li><li>Anatel 089102415274</li></ul>
+    <h3>Itens Inclusos</h3><ul><li>1x Smartwatch S11 Série 11</li><li>1x Pulseira de silicone 46mm</li><li>1x Cabo carregador magnético por indução</li><li>1x Case de Acrílico</li></ul>`
+  },
+  mini: {
+    nome:'Smartwatch Microwear S11 Mini 42mm Série 11 – WhatsApp, IA Integrada',
+    preco:169.90, precoAntigo:'R$ 199,90',
+    fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp'],
+    cores:[{id:'rose',nome:'Rosé Gold',estoque:5},{id:'branco',nome:'Branco',estoque:3},{id:'preto',nome:'Preto',estoque:1}],
+    descricao:`<p>O Microwear S11 Mini Série 11 é a evolução dos smartwatches compactos de alto desempenho. Projetado para quem busca tecnologia avançada em um relógio leve e elegante, ele traz recursos inéditos na categoria, como WhatsApp integrado com resposta direta, assistentes de IA (ChatGPT, DeepSeek e Grok), além de monitoramento completo de saúde e mais de 100 modalidades esportivas.</p>
+    <h3>Principais Diferenciais</h3><p><b>WhatsApp no Relógio</b></p><ul><li>Visualize e responda mensagens diretamente no smartwatch.</li><li>Envio de mensagens por voz integradas ao WhatsApp.</li></ul>
+    <p><b>Assistentes de IA Integrados</b></p><ul><li>ChatGPT, DeepSeek, Grok - comandos de voz e respostas rápidas.</li></ul>
+    <p><b>Recursos Premium</b></p><ul><li>NFC para fechaduras eletrônicas (não compatível com pagamentos).</li><li>Tradutor de idiomas embutido.</li><li>Ilha Dinâmica, controle por dois gestos, medidor de decibéis, Motion Game, bússola, anti-enjoo.</li></ul>
+    <h3>Funções Inteligentes - Comunicação</h3><ul><li>Faz e recebe chamadas Bluetooth.</li><li>Notificações de redes sociais.</li><li>WhatsApp completo: visualização, resposta e mensagens de voz.</li><li>Agenda telefônica, SOS, assistente de voz (Siri).</li></ul>
+    <h3>Monitoramento de Saúde</h3><ul><li>Oxímetro (SpO2), monitor cardíaco, sono, ciclo feminino, treino respiratório, análise semanal via app.</li></ul>
+    <h3>Esportes</h3><ul><li>GPS dinâmico (pareado ao smartphone), mais de 100 modalidades com ícones animados.</li></ul>
+    <h3>Organização e Utilidades</h3><ul><li>Calculadora, lanterna e modo abajur, clima, controle remoto da câmera, bloqueio com senha, atalhos personalizáveis, modo noturno, cronômetro, temporizador e despertador.</li></ul>
+    <h3>Tela e Sistema</h3><ul><li>Sistema: S26 | Tela 1.85" | 390 x 440 px | 340 PPI | 120Hz | 64-bit | Multitoque | Bluetooth 3.0 + 5.1</li></ul>
+    <h3>Bateria</h3><ul><li>200 a 280 mAh | Carregamento ~2h | Autonomia 3 a 5 dias</li></ul>
+    <h3>Resistência à Água – IP68</h3><ul><li>IP68, resistente a respingos, chuva leve, suor e poeira.</li></ul>
+    <div class="aviso">⚠️ <b>Atenção:</b> apesar da certificação, não é recomendado submergir o relógio. Não molhar em água quente, morna ou salgada. Não tomar banho com o smartwatch e não utilizar no mar. IP68 é resistência, não prova d’água total. Danos por submersão não são cobertos pela garantia.</div>
+    <h3>Compatibilidade</h3><ul><li>Android 4.4+ | iOS 9.0+ | Pulseiras 38 a 41mm | App: MActive Pro | Anatel 089102415274</li></ul>
+    <h3>Conteúdo da Embalagem</h3><ul><li>1 Smartwatch Microwear S11 Mini 42mm</li><li>2 Pulseiras 40mm</li><li>1 Carregador</li></ul>`
+  }
+};
+let corSelecionada={}, carrinho=[], freteValor=0, freteNome='Não selecionado', pagamento='PIX', parcelaSelecionada=1, filtroAtual='todos', produtoAberto='', fotoAtual=0;
+
+function getTotal(){
+  let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  return subtotal+freteValor;
+}
+function getMaxParcelas(){
+  let total=getTotal();
+  if(total < 200) return 2;
+  if(total < 500) return 3;
+  return 4;
+}
+function atualizarParcelas(){
+  let box=document.getElementById('boxParcelas');
+  if(pagamento!=='Cartão de Crédito'){ box.style.display='none'; parcelaSelecionada=1; return; }
+  box.style.display='block';
+  let total=getTotal();
+  let max=getMaxParcelas();
+  let regra='';
+  if(total < 200) regra='Pedido até R$ 199,99 → parcela em até 2x';
+  else if(total < 500) regra='Pedido de R$ 200,00 a R$ 499,99 → parcela em até 3x';
+  else regra='Pedido de R$ 500,00 ou mais → parcela em até 4x';
+  document.getElementById('regraParcelas').innerText=regra+' | Total: R$ '+total.toFixed(2).replace('.',',');
+  if(parcelaSelecionada>max) parcelaSelecionada=1;
+  let html='';
+  for(let i=1;i<=max;i++){
+    let valor=(total/i).toFixed(2).replace('.',',');
+    html+=`<div class="parcela-opt ${i===parcelaSelecionada?'selected':''}" onclick="selParcela(${i},this)">${i}x de R$ ${valor} ${i===1?'(à vista)':''} - Total R$ ${total.toFixed(2).replace('.',',')}</div>`;
+  }
+  document.getElementById('listaParcelas').innerHTML=html;
+}
+function selParcela(n,el){ parcelaSelecionada=n; document.querySelectorAll('.parcela-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); atualizarResumoCheckout(); }
+
+function pesquisar(){
+  let termo=document.getElementById('busca').value.toLowerCase().trim();
+  let cards=document.querySelectorAll('.card-prod');
+  let achou=0;
+  cards.forEach(c=>{
+    let nome=c.getAttribute('data-nome'); let cat=c.getAttribute('data-cat');
+    let mostra=true;
+    if(termo && !nome.includes(termo)) mostra=false;
+    if(filtroAtual!=='todos' && !cat.includes(filtroAtual)) mostra=false;
+    c.style.display=mostra?'flex':'none'; if(mostra) achou++;
+  });
+  document.getElementById('semResultado').style.display=achou===0?'block':'none';
+}
+function filtrar(cat,el){ filtroAtual=cat; document.querySelectorAll('.filtro').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('busca').value=''; pesquisar(); }
+
+function abrirProduto(id){
+  produtoAberto=id; let p=produtos[id];
+  if(!corSelecionada[id]) corSelecionada[id]=p.cores[0].id;
+  let corAtual=p.cores.find(c=>c.id===corSelecionada[id]);
+  document.getElementById('produtoConteudo').innerHTML=`
+  <button class="btn-voltar" onclick="fecharProduto()">← Voltar para produtos</button>
+  <h2>${p.nome}</h2>
+  <p style="font-size:13px;color:#666;margin:10px 0">Fotos: 👆 aperte na foto para ampliar</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${p.fotos.map((f,idx)=>`<img class="thumb ${idx===0?'selected':''}" onclick="abrirFoto(${idx})" src="${f}">`).join('')}</div>
+  <p style="margin:14px 0"><b>COR:</b><br>${p.cores.map(c=>`<button class="cor-btn ${c.id===corAtual.id?'active':''}" onclick="trocarCorProduto('${id}','${c.id}')">${c.nome} - ${c.estoque} disp.</button>`).join(' ')}</p>
+  <p style="color:#0a7d2c;font-weight:900">✅ ${corAtual.nome} - ${corAtual.estoque} unidades disponíveis ${corAtual.estoque===1?' - ÚLTIMA!':''}</p>
+  <p style="margin-top:14px">${p.precoAntigo?`<span class="preco-antigo">${p.precoAntigo}</span> `:''}<span style="font-size:32px;font-weight:900">R$ ${p.preco.toFixed(2).replace('.',',')}</span></p>
+  <button class="btn btn-gold" style="margin:12px 0" onclick="adicionarCarrinhoDireto('${id}')">🛒 ADICIONAR AO CARRINHO</button>
+  <div class="desc">${p.descricao}</div>
+  `;
+  document.getElementById('produtoAba').style.display='block';
+  window.scrollTo(0,0);
+}
+function fecharProduto(){ document.getElementById('produtoAba').style.display='none'; }
+function trocarCorProduto(id,corId){ corSelecionada[id]=corId; abrirProduto(id); }
+function abrirFoto(idx){
+  fotoAtual=idx;
+  let p=produtos[produtoAberto];
+  document.getElementById('fotoGrande').src=p.fotos[fotoAtual];
+  document.getElementById('fotoContador').innerText=(fotoAtual+1)+' / '+p.fotos.length;
+  document.getElementById('fotoModal').style.display='flex';
+  document.querySelectorAll('#produtoConteudo .thumb').forEach((t,i)=>t.classList.toggle('selected',i===fotoAtual));
+}
+function fecharFoto(){ document.getElementById('fotoModal').style.display='none'; }
+function trocarFotoGaleria(delta){
+  let p=produtos[produtoAberto];
+  fotoAtual+=delta;
+  if(fotoAtual<0) fotoAtual=p.fotos.length-1;
+  if(fotoAtual>=p.fotos.length) fotoAtual=0;
+  abrirFoto(fotoAtual);
+}
+document.getElementById('fotoModal').addEventListener('click', function(e){ if(e.target.id==='fotoModal') fecharFoto(); });
+document.addEventListener('keydown', function(e){
+  if(document.getElementById('fotoModal').style.display==='flex'){
+    if(e.key==='ArrowRight') trocarFotoGaleria(1);
+    if(e.key==='ArrowLeft') trocarFotoGaleria(-1);
+    if(e.key==='Escape') fecharFoto();
+  }
+});
+function adicionarCarrinhoDireto(id){
+  let p=produtos[id]; let corId=corSelecionada[id]||p.cores[0].id;
+  let corObj=p.cores.find(c=>c.id===corId);
+  let nome=id==='s11'?'S11 46mm '+corObj.nome:'S11 Mini 42mm '+corObj.nome;
+  let achado=carrinho.find(i=>i.nome===nome);
+  if(achado){achado.qtd++;} else {carrinho.push({nome:nome,preco:p.preco,qtd:1});}
+  renderCarrinho(); fecharProduto(); abrirCarrinho();
+}
+function renderCarrinho(){
+  let totalQtd=carrinho.reduce((s,i)=>s+i.qtd,0);
+  document.getElementById('cartCount').innerText=totalQtd;
+  let box=document.getElementById('cartItems');
+  if(carrinho.length===0){ box.innerHTML='<p style="margin-top:12px">Seu carrinho está vazio.</p>'; }
+  else {
+    box.innerHTML=carrinho.map((item,idx)=>`<div class="cart-item"><b>${item.nome}</b><br><small>R$ ${item.preco.toFixed(2).replace('.',',')} cada</small><br><br>
+    <button class="qty-btn" onclick="mudarQtd(${idx},-1)">-</button> <b style="padding:0 10px">${item.qtd}</b> <button class="qty-btn" onclick="mudarQtd(${idx},1)">+</button>
+    <div style="margin-top:8px"><b>Subtotal: R$ ${(item.preco*item.qtd).toFixed(2).replace('.',',')}</b></div>
+    <button class="remove-btn" onclick="removerItem(${idx})">🗑️ Remover</button></div>`).join('');
+  }
+  let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  let total=subtotal+freteValor;
+  document.getElementById('cartResumo').innerHTML=`Produto: R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br><b style="font-size:18px">Total: R$ ${total.toFixed(2).replace('.',',')}</b>`;
+}
+function mudarQtd(idx,d){ carrinho[idx].qtd+=d; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); renderCarrinho(); }
+function removerItem(idx){ if(confirm('Remover esse produto?')){carrinho.splice(idx,1); renderCarrinho();} }
+function abrirCarrinho(){ renderCarrinho(); document.getElementById('cartDrawer').style.display='block'; document.getElementById('overlay').style.display='block'; }
+function fecharCarrinho(){ document.getElementById('cartDrawer').style.display='none'; document.getElementById('overlay').style.display='none'; }
+function fecharTudo(){ fecharCarrinho(); }
+async function calcularFrete(){
+  let cep=document.getElementById('cepDestino').value.replace(/\D/g,'');
+  if(cep.length!==8){alert('Digite um CEP com 8 números');return;}
+  document.getElementById('cepCliente').value=cep;
+  document.getElementById('fretes').innerHTML='Calculando frete...';
+  try{
+    let res=await fetch('/.netlify/functions/frete?cep='+cep);
+    let dados=await res.json();
+    if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; }
+    document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join('');
+  }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; }
+}
+function selFrete(n,v,el){ freteNome=n; freteValor=v; document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); renderCarrinho(); }
+function irParaCheckout(){
+  if(carrinho.length===0){ alert('Adicione um produto ao carrinho primeiro!'); return; }
+  fecharCarrinho();
+  document.getElementById('checkoutModal').style.display='block';
+  proximaEtapa(1);
+  atualizarResumoCheckout();
+}
+function voltarParaCarrinho(){ document.getElementById('checkoutModal').style.display='none'; abrirCarrinho(); }
+function proximaEtapa(n){
+  if(n===2){
+    let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, bairro=document.getElementById('bairro').value;
+    if(!nome||!cep||!tel||!cpf||!email||!rua||!numero||!bairro){alert('Preencha todos os dados de entrega: Nome, Telefone, CPF, E-mail, CEP, Rua, Nº da casa e Bairro');return;}
+  }
+  if(n===2){ atualizarParcelas(); }
+  if(n===3){ atualizarResumoCheckout(); }
+  document.getElementById('etapa1').style.display=n===1?'block':'none';
+  document.getElementById('etapa2').style.display=n===2?'block':'none';
+  document.getElementById('etapa3').style.display=n===3?'block':'none';
+  document.getElementById('passo1Label').classList.toggle('active',n===1);
+  document.getElementById('passo2Label').classList.toggle('active',n===2);
+  document.getElementById('passo3Label').classList.toggle('active',n===3);
+}
+function selPay(n,el){ pagamento=n; document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); atualizarParcelas(); atualizarResumoCheckout(); }
+function atualizarResumoCheckout(){
+  let desc=carrinho.map(i=>i.nome+' x'+i.qtd).join(', ');
+  let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  let total=subtotal+freteValor;
+  let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, complemento=document.getElementById('complemento').value, bairro=document.getElementById('bairro').value;
+  let pagTxt=pagamento;
+  if(pagamento==='Cartão de Crédito'){ pagTxt=`Cartão de Crédito - ${parcelaSelecionada}x de R$ ${(total/parcelaSelecionada).toFixed(2).replace('.',',')}`; }
+  let html=`Produto: ${desc} - R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br>Pagamento: ${pagTxt}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`;
+  document.getElementById('resumoCheckout').innerHTML=html;
+  document.getElementById('resumoFinal').innerHTML=`Cliente: ${nome}<br>Telefone: ${tel}<br>CEP: ${cep}<br>Endereço: ${rua}, Nº ${numero} ${complemento?' - '+complemento:''} - ${bairro}<br><br>${html}<br><br>Remetente: Rua Benjamin Constant, 153, Sala 102 - Sé, SP - 01005-000`;
+}
+function finalizar(){
+  atualizarResumoCheckout();
+  let nome=document.getElementById('nome').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value, cep=document.getElementById('cepCliente').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, complemento=document.getElementById('complemento').value, bairro=document.getElementById('bairro').value;
+  let desc=carrinho.map(i=>i.nome+' x'+i.qtd).join(', ');
+  let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  let total=subtotal+freteValor;
+  let pagTxt=pagamento;
+  if(pagamento==='Cartão de Crédito'){ pagTxt=`Cartão de Crédito - ${parcelaSelecionada}x de R$ ${(total/parcelaSelecionada).toFixed(2).replace('.',',')}`; }
+  let c=document.getElementById('comprovante'); c.style.display='block';
+  c.innerHTML=`<b>✅ COMPROVANTE - STORM LUXO</b><br>Cliente: ${nome}<br>Telefone: ${tel}<br>CPF: ${cpf}<br>E-mail: ${email}<br>CEP: ${cep}<br>Endereço: ${rua}, Nº ${numero} ${complemento?' - '+complemento:''} - ${bairro}<br><br>Produto: ${desc} - R$ ${subtotal.toFixed(2)}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2)}<br>Pagamento: ${pagTxt} via Mercado Pago<br><b>Total: R$ ${total.toFixed(2)}</b><br><br>Remetente: Rua Benjamin Constant, 153, Sala 102 - Sé, SP - 01005-000<br><small>Nota + Etiqueta geradas para a loja.</small>`;
+}
+renderCarrinho();
+</script></body></html>
