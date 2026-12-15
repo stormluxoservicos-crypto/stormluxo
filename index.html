@@ -172,6 +172,12 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <h3>✅ 3 - Revisar e Finalizar</h3>
 <div id="resumoFinal" class="resumo-box"></div>
 <button class="btn" style="background:#eee;color:#000" onclick="proximaEtapa(2)">← Voltar para Pagamento</button>
+<div style="background:#fff3cd;border:1px solid #ffe69c;padding:14px;border-radius:12px;margin-top:12px;font-size:13px;line-height:1.6">
+<b>🔒 Compra 100% segura - Storm Luxo</b><br><br>
+O pagamento via PIX aparecerá em nome de <b>GABRIELLA CRISTINA RAMOS DOS SANTOS</b>, fundadora da Storm Luxo. É normal, nossa conta ainda está no CPF da fundadora.<br><br>
+✅ Envio com código de rastreio<br>
+✅ Pedido confirmado na hora após o pagamento
+</div>
 <button class="btn btn-gold" style="margin-top:8px" onclick="finalizar()">FINALIZAR COMPRA</button>
 <div id="pixArea" style="display:none;background:#fff;color:#111;padding:16px;border-radius:12px;margin-top:12px;text-align:center"></div>
 <div id="comprovante" style="background:#f5f5f5;color:#111;padding:16px;border-radius:12px;margin-top:12px;display:none"></div>
@@ -236,7 +242,7 @@ async function finalizar(){
       const r=await fetch('/api/criar-pagamento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dadosBase)});
       const d=await r.json();
       if(!d.qr_code){ alert('Erro no PIX: '+JSON.stringify(d)); pixArea.style.display='none'; return; }
-      pixArea.innerHTML=`<h3>⚡ Pague com PIX</h3><img src="data:image/png;base64,${d.qr_code_base64}" style="width:220px;height:220px;margin:10px auto;display:block"><input id="pixCopia" value="${d.qr_code}" readonly style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:11px"><button onclick="navigator.clipboard.writeText(document.getElementById('pixCopia').value);alert('Código PIX copiado!')" style="width:100%;padding:12px;background:#000;color:#fff;border:0;border-radius:10px;margin-top:8px;font-weight:900">COPIAR CÓDIGO PIX</button><p style="font-size:13px;margin-top:8px">Total: R$ ${total.toFixed(2).replace('.',',')} • Após pagar, seu pedido é confirmado.</p>`;
+      pixArea.innerHTML=`<h3>⚡ Pague com PIX</h3><p style="background:#fff3cd;border:1px solid #ffe69c;padding:10px;border-radius:10px;font-size:13px;line-height:1.5;text-align:left">⚠️ <b>ATENÇÃO:</b> Ao pagar, vai aparecer <b>GABRIELLA CRISTINA RAMOS DOS SANTOS</b>.<br>Fique tranquila(o)! É a dona da Storm Luxo, é a conta oficial da loja.</p><img src="data:image/png;base64,${d.qr_code_base64}" style="width:220px;height:220px;margin:10px auto;display:block"><input id="pixCopia" value="${d.qr_code}" readonly style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:11px"><button onclick="navigator.clipboard.writeText(document.getElementById('pixCopia').value);alert('Código PIX copiado!')" style="width:100%;padding:12px;background:#000;color:#fff;border:0;border-radius:10px;margin-top:8px;font-weight:900">COPIAR CÓDIGO PIX</button><p style="font-size:13px;margin-top:8px">Total: R$ ${total.toFixed(2).replace('.',',')} • Após pagar, seu pedido é confirmado.</p>`;
       let c=document.getElementById('comprovante'); c.style.display='block'; c.innerHTML=`<b>✅ PEDIDO CRIADO - STORM LUXO</b><br>Cliente: ${nome}<br>Produto: ${itens.map(i=>i.nome+' x'+i.qtd).join(', ')}<br>Pagamento: PIX - ID ${d.id}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`;
     } else {
       const mp=new MercadoPago(MP_PUBLIC_KEY,{locale:'pt-BR'});
