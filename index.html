@@ -16,6 +16,7 @@ header{background:#111;color:#fff;padding:12px 20px;display:flex;justify-content
 input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
 .btn{width:100%;padding:16px;border-radius:12px;border:0;font-weight:900;cursor:pointer}
 .btn-dark{background:#000;color:#fff}.btn-gold{background:#d4af37;color:#000}
+.btn-desativado{background:#ccc!important;color:#666!important;cursor:not-allowed!important}
 .pesquisa-wrap{max-width:800px;margin:18px auto 10px;padding:0 15px}
 .pesquisa-wrap input{width:100%;padding:14px 18px;border-radius:30px;border:2px solid #d4af37;background:#fff;font-size:15px;outline:none}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 15px 16px}
@@ -100,6 +101,15 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <div class="container">
 <h2 class="destaques-titulo">✨ DESTAQUES ✨</h2>
 <div class="grid-destaques" id="gridDestaques">
+<div class="card-prod" data-nome="produto teste 10 centavos" data-cat="smartwatch promocao" onclick="abrirProduto('teste')">
+<span class="badge-top" style="background:#ff0000;color:#fff">🧪 TESTE - 10 CENTAVOS</span>
+<img src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
+<h3>🧪 PRODUTO TESTE - 10 CENTAVOS</h3>
+<p>Só para testar e-mail + WhatsApp - NÃO COMPRAR</p>
+<span class="preco-antigo-destaque">De R$ 1,00</span>
+<div class="preco-destaque">R$ 0,10</div>
+<button class="btn-comprar" onclick="event.stopPropagation();abrirProduto('teste')">🛒 Comprar Teste</button>
+</div>
 <div class="card-prod" data-nome="smartwatch microwear s11 46mm serie 11 rose laranja" data-cat="smartwatch mais-vendidos" onclick="abrirProduto('s11')">
 <span class="badge-top">🔥 MAIS VENDIDO</span>
 <img src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
@@ -130,10 +140,11 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <input id="cepDestino" placeholder="Digite seu CEP - ex: 05814100">
 <button class="btn btn-dark" onclick="calcularFrete()">CALCULAR FRETE</button>
 <div id="fretes"></div>
+<div id="avisoFrete" style="display:none;background:#fff3cd;border:1px solid #ffe69c;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:900;color:#856404">⚠️ Escolha uma opção de frete para continuar!</div>
 </div>
 <div id="cartResumo" style="background:#111;color:#fff;padding:14px;border-radius:12px;margin-top:14px;line-height:1.7"></div>
 <button class="btn btn-gold" style="margin-top:12px" onclick="fecharCarrinho()">CONTINUAR COMPRANDO</button>
-<button class="btn" style="background:#22b355;color:#fff;margin-top:8px" onclick="irParaCheckout()">💰 COMPRAR AGORA</button>
+<button class="btn" id="btnComprarAgora" style="background:#22b355;color:#fff;margin-top:8px" onclick="irParaCheckout()">💰 COMPRAR AGORA</button>
 </div>
 <div class="produto-aba" id="produtoAba"><div class="produto-aba-conteudo" id="produtoConteudo"></div></div>
 <div class="foto-modal" id="fotoModal">
@@ -159,6 +170,7 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <input id="rua" placeholder="Rua / Avenida *">
 <div class="linha2"><input id="numero" placeholder="Nº da casa *"><input id="complemento" placeholder="Compl. (opcional)"></div>
 <input id="bairro" placeholder="Bairro *">
+<div id="avisoFreteCheckout" style="display:none;background:#fff3cd;border:1px solid #ffe69c;padding:12px;border-radius:10px;margin:10px 0;font-size:13px;font-weight:900;color:#856404">⚠️ Você ainda não escolheu o frete! Volte para o carrinho e escolha uma opção.</div>
 <button class="btn btn-dark" style="margin-top:10px" onclick="proximaEtapa(2)">CONTINUAR PARA PAGAMENTO →</button>
 </div>
 <div id="etapa2" style="display:none">
@@ -187,7 +199,7 @@ O pagamento via PIX aparecerá em nome de <b>GABRIELLA CRISTINA RAMOS DOS SANTOS
 ✅ Envio com código de rastreio<br>
 ✅ Pedido confirmado na hora após o pagamento
 </div>
-<button class="btn btn-gold" style="margin-top:8px" onclick="finalizar()">FINALIZAR COMPRA</button>
+<button class="btn btn-gold" id="btnFinalizar" style="margin-top:8px" onclick="finalizar()">FINALIZAR COMPRA</button>
 <div id="pixArea" style="display:none;background:#fff;color:#111;padding:16px;border-radius:12px;margin-top:12px;text-align:center"></div>
 <div id="statusPagamento" style="display:none;background:#d4edda;padding:14px;border-radius:12px;margin-top:12px;font-weight:900;color:#155724;text-align:center"></div>
 <div id="comprovante" style="background:#f5f5f5;color:#111;padding:16px;border-radius:12px;margin-top:12px;display:none"></div>
@@ -198,10 +210,29 @@ O pagamento via PIX aparecerá em nome de <b>GABRIELLA CRISTINA RAMOS DOS SANTOS
 const MP_PUBLIC_KEY='APP_USR-4fa79dfa-fde2-4b3e-8a3b-17b3ad73d28b';
 const WHATS_LOJA='5511970318647';
 let produtos = {
+  teste: { nome:'🧪 PRODUTO TESTE - 10 CENTAVOS', preco:0.10, precoAntigo:'R$ 1,00', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp'], cores:[{id:'teste',nome:'Teste',estoque:99}], descricao:`<p><b>PRODUTO SÓ PARA TESTE</b><br>Testando e-mail + WhatsApp. Não é produto real.</p>` },
   s11: { nome:'Smartwatch Microwear S11 - Série 11, 46mm', preco:149.90, precoAntigo:'R$ 169,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:2},{id:'laranja',nome:'Laranja',estoque:5}], descricao:`<p><b>Relógio Smartwatch Microwear S11 Série 11</b></p><p>Responde WhatsApp, ligações, IA, saúde e +100 esportes. Tela 2.08” HD, IP67, bateria até 5 dias.</p>` },
   mini: { nome:'Smartwatch Microwear S11 Mini 42mm Série 11 – WhatsApp, IA Integrada', preco:169.90, precoAntigo:'R$ 189,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:5},{id:'branco',nome:'Branco',estoque:3},{id:'preto',nome:'Preto',estoque:1}], descricao:`<p>O Microwear S11 Mini Série 11 é a evolução dos smartwatches compactos de alto desempenho. Projetado para quem busca tecnologia avançada em um relógio leve e elegante, ele traz recursos inéditos na categoria, como WhatsApp integrado com resposta direta, assistentes de IA (ChatGPT, DeepSeek e Grok), além de monitoramento completo de saúde e mais de 100 modalidades esportivas.</p><h3>Principais Diferenciais</h3><ul><li><b>WhatsApp no Relógio:</b> Visualize e responda mensagens diretamente no smartwatch. Envio de mensagens por voz.</li><li><b>Assistentes de IA:</b> ChatGPT, DeepSeek, Grok - comandos de voz e respostas rápidas.</li><li><b>Recursos Premium:</b> NFC para fechaduras (não compatível com pagamentos), Tradutor, Ilha Dinâmica, Controle por dois gestos, Medidor de decibéis, Motion Game, Bússola, Função anti-enjoo.</li></ul><h3>Funções Inteligentes</h3><ul><li>Faz e recebe chamadas Bluetooth, notificações, WhatsApp completo, Agenda, Chamada SOS, Assistente de voz (Siri)</li><li><b>Saúde:</b> Oxímetro (SpO2), Monitor cardíaco, Sono, Ciclo feminino, Treino respiratório, Análise semanal via app</li><li><b>Esportes:</b> +100 modalidades com GPS dinâmico</li><li><b>Utilidades:</b> Calculadora, Lanterna, Clima, Controle de câmera, Bloqueio com senha, Modo noturno, Cronômetro, Despertador</li></ul><h3>Tela e Sistema</h3><ul><li>Sistema S26 | Tela 1.85" | 390x440 px | 340 PPI | 120Hz | Bluetooth 3.0 + 5.1</li><li>Bateria 200-280 mAh | Carregamento ~2h | Autonomia 3 a 5 dias</li></ul><h3>Resistência IP68</h3><p>Resistente a respingos, chuva leve, suor e poeira. <b>Atenção:</b> Não submergir. Não molhar em água quente, morna ou salgada. Não tomar banho e não usar no mar. Danos por submersão não são cobertos pela garantia.</p><h3>Compatibilidade</h3><ul><li>Android 4.4+ | iOS 9.0+ | Pulseiras 38-41mm | App: MActive Pro | Anatel 089102415274</li></ul><h3>Conteúdo da Embalagem</h3><ul><li>1 Smartwatch S11 Mini 42mm, 2 Pulseiras 40mm, 1 Carregador</li></ul>` }
 };
-let corSelecionada={}, carrinho=[], freteValor=0, freteNome='Não selecionado', pagamento='PIX', parcelaSelecionada=1, filtroAtual='todos', produtoAberto='', fotoAtual=0, intervaloPagamento=null;
+let corSelecionada={}, carrinho=[], freteValor=0, freteNome='Não selecionado', freteEscolhido=false, pagamento='PIX', parcelaSelecionada=1, filtroAtual='todos', produtoAberto='', fotoAtual=0, intervaloPagamento=null;
+function temFrete(){ return freteEscolhido && freteNome!=='Não selecionado'; }
+function atualizarBotaoFrete(){
+  let btnComprar = document.getElementById('btnComprarAgora');
+  let btnFinalizar = document.getElementById('btnFinalizar');
+  let aviso = document.getElementById('avisoFrete');
+  let avisoCheckout = document.getElementById('avisoFreteCheckout');
+  if(!temFrete()){
+    if(btnComprar){ btnComprar.classList.add('btn-desativado'); btnComprar.innerText='⚠️ ESCOLHA O FRETE PRIMEIRO'; }
+    if(btnFinalizar){ btnFinalizar.classList.add('btn-desativado'); btnFinalizar.innerText='⚠️ ESCOLHA O FRETE PARA FINALIZAR'; }
+    if(aviso && carrinho.length>0) aviso.style.display='block';
+    if(avisoCheckout) avisoCheckout.style.display='block';
+  } else {
+    if(btnComprar){ btnComprar.classList.remove('btn-desativado'); btnComprar.innerText='💰 COMPRAR AGORA'; }
+    if(btnFinalizar){ btnFinalizar.classList.remove('btn-desativado'); btnFinalizar.innerText='FINALIZAR COMPRA'; }
+    if(aviso) aviso.style.display='none';
+    if(avisoCheckout) avisoCheckout.style.display='none';
+  }
+}
 function getTotal(){ let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); return subtotal+freteValor; }
 function getMaxParcelas(){ let total=getTotal(); if(total < 200) return 2; if(total < 500) return 3; return 4; }
 function atualizarParcelas(){ let box=document.getElementById('boxParcelas'); if(pagamento!=='Cartão de Crédito'){ box.style.display='none'; parcelaSelecionada=1; } else { box.style.display='block'; let total=getTotal(); let max=getMaxParcelas(); let regra=''; if(total < 200) regra='Pedido até R$ 199,99 → até 2x'; else if(total < 500) regra='Pedido R$ 200 a R$ 499,99 → até 3x'; else regra='Pedido R$ 500+ → até 4x'; document.getElementById('regraParcelas').innerText=regra+' | Total: R$ '+total.toFixed(2).replace('.',','); if(parcelaSelecionada>max) parcelaSelecionada=1; let html=''; for(let i=1;i<=max;i++){ let valor=(total/i).toFixed(2).replace('.',','); html+=`<div class="parcela-opt ${i===parcelaSelecionada?'selected':''}" onclick="selParcela(${i},this)">${i}x de R$ ${valor} ${i===1?'(à vista)':''}</div>`; } document.getElementById('listaParcelas').innerHTML=html; } document.getElementById('boxCartao').style.display=(pagamento==='Cartão de Crédito'||pagamento==='Cartão de Débito')?'block':'none'; }
@@ -214,11 +245,11 @@ function trocarCorProduto(id,corId){ corSelecionada[id]=corId; abrirProduto(id);
 function abrirFoto(idx){ fotoAtual=idx; let p=produtos[produtoAberto]; document.getElementById('fotoGrande').src=p.fotos[fotoAtual]; document.getElementById('fotoContador').innerText=(fotoAtual+1)+' / '+p.fotos.length; document.getElementById('fotoModal').style.display='flex'; }
 function fecharFoto(){ document.getElementById('fotoModal').style.display='none'; }
 function trocarFotoGaleria(delta){ let p=produtos[produtoAberto]; fotoAtual+=delta; if(fotoAtual<0) fotoAtual=p.fotos.length-1; if(fotoAtual>=p.fotos.length) fotoAtual=0; abrirFoto(fotoAtual); }
-function adicionarCarrinhoDireto(id){ let p=produtos[id]; let corId=corSelecionada[id]||p.cores[0].id; let corObj=p.cores.find(c=>c.id===corId); let nome=id==='s11'?'S11 46mm '+corObj.nome:'S11 Mini 42mm '+corObj.nome; let achado=carrinho.find(i=>i.nome===nome); if(achado){achado.qtd++;} else {carrinho.push({nome:nome,preco:p.preco,qtd:1});} renderCarrinho(); fecharProduto(); abrirCarrinho(); }
-function renderCarrinho(){ let totalQtd=carrinho.reduce((s,i)=>s+i.qtd,0); document.getElementById('cartCount').innerText=totalQtd; let box=document.getElementById('cartItems'); if(carrinho.length===0){ box.innerHTML='<p style="margin-top:12px">Seu carrinho está vazio.</p>'; } else { box.innerHTML=carrinho.map((item,idx)=>`<div class="cart-item"><b>${item.nome}</b><br><small>R$ ${item.preco.toFixed(2).replace('.',',')} cada</small><br><br><button class="qty-btn" onclick="mudarQtd(${idx},-1)">-</button> <b style="padding:0 10px">${item.qtd}</b> <button class="qty-btn" onclick="mudarQtd(${idx},1)">+</button><div style="margin-top:8px"><b>Subtotal: R$ ${(item.preco*item.qtd).toFixed(2).replace('.',',')}</b></div><button class="remove-btn" onclick="removerItem(${idx})">🗑️ Remover</button></div>`).join(''); } let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); let total=subtotal+freteValor; document.getElementById('cartResumo').innerHTML=`Produto: R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br><b style="font-size:18px">Total: R$ ${total.toFixed(2).replace('.',',')}</b>`; }
+function adicionarCarrinhoDireto(id){ let p=produtos[id]; let corId=corSelecionada[id]||p.cores[0].id; let corObj=p.cores.find(c=>c.id===corId); let nome=id==='teste'?'TESTE 10 CENTAVOS':id==='s11'?'S11 46mm '+corObj.nome:'S11 Mini 42mm '+corObj.nome; let achado=carrinho.find(i=>i.nome===nome); if(achado){achado.qtd++;} else {carrinho.push({nome:nome,preco:p.preco,qtd:1});} renderCarrinho(); fecharProduto(); abrirCarrinho(); }
+function renderCarrinho(){ let totalQtd=carrinho.reduce((s,i)=>s+i.qtd,0); document.getElementById('cartCount').innerText=totalQtd; let box=document.getElementById('cartItems'); if(carrinho.length===0){ box.innerHTML='<p style="margin-top:12px">Seu carrinho está vazio.</p>'; } else { box.innerHTML=carrinho.map((item,idx)=>`<div class="cart-item"><b>${item.nome}</b><br><small>R$ ${item.preco.toFixed(2).replace('.',',')} cada</small><br><br><button class="qty-btn" onclick="mudarQtd(${idx},-1)">-</button> <b style="padding:0 10px">${item.qtd}</b> <button class="qty-btn" onclick="mudarQtd(${idx},1)">+</button><div style="margin-top:8px"><b>Subtotal: R$ ${(item.preco*item.qtd).toFixed(2).replace('.',',')}</b></div><button class="remove-btn" onclick="removerItem(${idx})">🗑️ Remover</button></div>`).join(''); } let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); let total=subtotal+freteValor; document.getElementById('cartResumo').innerHTML=`Produto: R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br><b style="font-size:18px">Total: R$ ${total.toFixed(2).replace('.',',')}</b>`; atualizarBotaoFrete(); }
 function mudarQtd(idx,d){ carrinho[idx].qtd+=d; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); renderCarrinho(); }
 function removerItem(idx){ if(confirm('Remover esse produto?')){carrinho.splice(idx,1); renderCarrinho();} }
-function abrirCarrinho(){ renderCarrinho(); document.getElementById('cartDrawer').style.display='block'; document.getElementById('overlay').style.display='block'; }
+function abrirCarrinho(){ renderCarrinho(); document.getElementById('cartDrawer').style.display='block'; document.getElementById('overlay').style.display='block'; atualizarBotaoFrete(); }
 function fecharCarrinho(){ document.getElementById('cartDrawer').style.display='none'; document.getElementById('overlay').style.display='none'; }
 function fecharTudo(){ fecharCarrinho(); }
 function getPedidos(){ try{ return JSON.parse(localStorage.getItem('storm_pedidos')||'[]'); }catch(e){ return []; } }
@@ -242,14 +273,13 @@ async function atualizarTodosPedidos(){
   renderMeusPedidos();
 }
 function renderMeusPedidos(){ let lista=getPedidos(); let box=document.getElementById('listaPedidos'); if(lista.length===0){ box.innerHTML='<p style="margin-top:14px">Você ainda não tem pedidos. 🛒</p>'; return; } box.innerHTML=lista.map(p=>{ let classe='status-pendente'; let texto='⏳ PENDENTE - Aguardando pagamento'; if(p.status==='approved'||p.status==='confirmado'){ classe='status-confirmado'; texto='✅ CONFIRMADO - Pagamento aprovado'; } else if(p.status==='preparacao'){ classe='status-preparacao'; texto='📦 EM PREPARAÇÃO'; } else if(p.status==='enviado'){ classe='status-enviado'; texto='🚚 ENVIADO'; } else if(p.status==='entregue'){ classe='status-entregue'; texto='🎉 ENTREGUE'; } return `<div class="pedido-card"><b>Pedido #${p.id}</b> - ${p.data}<br><span class="status ${classe}">${texto}</span><br><br>${p.itens}<br><b>Total: R$ ${Number(p.total).toFixed(2).replace('.',',')}</b><br><small>Pagamento: ${p.pagamento}</small></div>`; }).join(''); }
-async function calcularFrete(){ let cep=document.getElementById('cepDestino').value.replace(/\D/g,''); if(cep.length!==8){alert('Digite um CEP com 8 números');return;} document.getElementById('cepCliente').value=cep; document.getElementById('fretes').innerHTML='Calculando frete...'; try{ let res=await fetch('/api/frete?cep='+cep); let dados=await res.json(); if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; } document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join(''); }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; } }
-function selFrete(n,v,el){ freteNome=n; freteValor=v; document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); renderCarrinho(); }
-function irParaCheckout(){ if(carrinho.length===0){ alert('Adicione um produto ao carrinho primeiro!'); return; } fecharCarrinho(); document.getElementById('checkoutModal').style.display='block'; proximaEtapa(1); atualizarResumoCheckout(); }
+async function calcularFrete(){ let cep=document.getElementById('cepDestino').value.replace(/\D/g,''); if(cep.length!==8){alert('Digite um CEP com 8 números');return;} document.getElementById('cepCliente').value=cep; document.getElementById('fretes').innerHTML='Calculando frete...'; try{ let res=await fetch('/api/frete?cep='+cep); let dados=await res.json(); if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; } freteEscolhido=false; freteNome='Não selecionado'; freteValor=0; document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join(''); renderCarrinho(); }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; } }
+function selFrete(n,v,el){ freteNome=n; freteValor=v; freteEscolhido=true; document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); renderCarrinho(); }
+function irParaCheckout(){ if(carrinho.length===0){ alert('Adicione um produto ao carrinho primeiro!'); return; } if(!temFrete()){ alert('⚠️ Você precisa escolher uma opção de frete antes de continuar!\\n\\nDigite seu CEP e clique em uma opção de frete.'); abrirCarrinho(); document.getElementById('avisoFrete').style.display='block'; return; } fecharCarrinho(); document.getElementById('checkoutModal').style.display='block'; proximaEtapa(1); atualizarResumoCheckout(); atualizarBotaoFrete(); }
 function voltarParaCarrinho(){ document.getElementById('checkoutModal').style.display='none'; abrirCarrinho(); }
-function proximaEtapa(n){ if(n===2){ let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, bairro=document.getElementById('bairro').value; if(!nome||!cep||!tel||!cpf||!email||!rua||!numero||!bairro){alert('Preencha todos os dados de entrega');return;} } if(n===2){ atualizarParcelas(); } if(n===3){ atualizarResumoCheckout(); } document.getElementById('etapa1').style.display=n===1?'block':'none'; document.getElementById('etapa2').style.display=n===2?'block':'none'; document.getElementById('etapa3').style.display=n===3?'block':'none'; document.getElementById('passo1Label').classList.toggle('active',n===1); document.getElementById('passo2Label').classList.toggle('active',n===2); document.getElementById('passo3Label').classList.toggle('active',n===3); }
+function proximaEtapa(n){ if(n===2){ let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, bairro=document.getElementById('bairro').value; if(!nome||!cep||!tel||!cpf||!email||!rua||!numero||!bairro){alert('Preencha todos os dados de entrega');return;} } if(n===2){ atualizarParcelas(); } if(n===3){ atualizarResumoCheckout(); } document.getElementById('etapa1').style.display=n===1?'block':'none'; document.getElementById('etapa2').style.display=n===2?'block':'none'; document.getElementById('etapa3').style.display=n===3?'block':'none'; document.getElementById('passo1Label').classList.toggle('active',n===1); document.getElementById('passo2Label').classList.toggle('active',n===2); document.getElementById('passo3Label').classList.toggle('active',n===3); atualizarBotaoFrete(); }
 function selPay(n,el){ pagamento=n; document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); atualizarParcelas(); atualizarResumoCheckout(); }
 function atualizarResumoCheckout(){ let desc=carrinho.map(i=>i.nome+' x'+i.qtd).join(', '); let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); let total=subtotal+freteValor; let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, complemento=document.getElementById('complemento').value, bairro=document.getElementById('bairro').value; let pagTxt=pagamento; if(pagamento==='Cartão de Crédito'){ pagTxt=`Cartão de Crédito - ${parcelaSelecionada}x de R$ ${(total/parcelaSelecionada).toFixed(2).replace('.',',')}`; } let html=`Produto: ${desc} - R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br>Pagamento: ${pagTxt}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`; document.getElementById('resumoCheckout').innerHTML=html; document.getElementById('resumoFinal').innerHTML=`Cliente: ${nome}<br>Telefone: ${tel}<br>CEP: ${cep}<br>Endereço: ${rua}, Nº ${numero} ${complemento?' - '+complemento:''} - ${bairro}<br><br>${html}`; }
-// --- NOVO: E-MAIL + WHATSAPP ---
 function montarLinkWhats(dados){
   let msg = `🛒 NOVO PEDIDO STORM LUXO\n\nPedido: #${dados.id}\nCliente: ${dados.nome}\nTelefone: ${dados.telefone}\nE-mail: ${dados.email}\nEndereço: ${dados.endereco}\nProduto: ${dados.itens.map(i=>i.nome+' x'+i.qtd).join(', ')}\nTotal: R$ ${Number(dados.total).toFixed(2).replace('.',',')}\nPagamento: ${dados.pagamento}\nFrete: ${freteNome} - R$ ${freteValor.toFixed(2).replace('.',',')}`;
   return `https://wa.me/${WHATS_LOJA}?text=${encodeURIComponent(msg)}`;
@@ -259,6 +289,7 @@ async function enviarNotificacao(dados){
   return montarLinkWhats(dados);
 }
 async function finalizar(){
+  if(!temFrete()){ alert('⚠️ Você precisa escolher o frete antes de finalizar! Volte para o carrinho, digite seu CEP e escolha uma opção de frete.'); document.getElementById('checkoutModal').style.display='none'; abrirCarrinho(); return; }
   atualizarResumoCheckout();
   let nome=document.getElementById('nome').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value, cep=document.getElementById('cepCliente').value, rua=document.getElementById('rua').value, numero=document.getElementById('numero').value, complemento=document.getElementById('complemento').value, bairro=document.getElementById('bairro').value;
   let itens=carrinho.map(i=>({nome:i.nome,qtd:i.qtd,preco:Number(i.preco)}));
@@ -314,4 +345,5 @@ async function finalizar(){
   }catch(e){ alert('Erro: '+e.message); }
 }
 renderCarrinho();
+atualizarBotaoFrete();
 </script></body></html>
