@@ -151,7 +151,7 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <div class="foto-contador" id="fotoContador"></div>
 <p style="color:#ccc;font-size:13px;margin-top:6px">👆 Aperte na foto ou nas setas para passar • Aperte ✕ para fechar</p>
 </div>
-<div class="pedidos-modal" id="pedidosModal"><div style="max-width:600px;margin:auto;padding:20px"><button class="btn-voltar" onclick="fecharMeusPedidos()">← Voltar</button><h2>📦 Meus Pedidos</h2><p style="font-size:13px;color:#666;margin:8px 0">Aqui você acompanha seu pedido. Quando pagar o PIX, o status muda sozinho!</p><div id="listaPedidos"></div></div></div>
+<div class="pedidos-modal" id="pedidosModal"><div style="max-width:600px;margin:auto;padding:20px"><button class="btn-voltar" onclick="fecharMeusPedidos()">← Voltar</button><h2>📦 Meus Pedidos</h2><p style="font-size:13px;color:#666;margin:8px 0">Aqui você acompanha seu pedido. Quando pagar o PIX, o status muda sozinho!</p><button class="btn btn-dark" onclick="atualizarTodosPedidos()" style="margin:8px 0">🔄 ATUALIZAR STATUS AGORA</button><div id="listaPedidos"></div></div></div>
 <div class="checkout-modal" id="checkoutModal">
 <div class="checkout-conteudo">
 <button class="btn-voltar" onclick="voltarParaCarrinho()">← Voltar para o Carrinho</button>
@@ -205,7 +205,7 @@ O pagamento via PIX aparecerá em nome de <b>GABRIELLA CRISTINA RAMOS DOS SANTOS
 <script>
 const MP_PUBLIC_KEY='APP_USR-4fa79dfa-fde2-4b3e-8a3b-17b3ad73d28b';
 let produtos = {
-  teste: { nome:'PRODUTO TESTE - 10 centavos', preco:0.10, precoAntigo:'', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp'], cores:[{id:'teste',nome:'Teste',estoque:1}], descricao:`<p>Produto só pra testar se o PIX confirma sozinho. NÃO COMPRAR - só teste.</p>` },
+  teste: { nome:'PRODUTO TESTE - 10 centavos', preco:0.10, precoAntigo:'', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp'], cores:[{id:'teste',nome:'Teste',estoque:1}], descricao:`<p>Produto só pra testar se o PIX confirma sozinho.</p>` },
   s11: { nome:'Smartwatch Microwear S11 - Série 11, 46mm', preco:149.90, precoAntigo:'R$ 169,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:2},{id:'laranja',nome:'Laranja',estoque:5}], descricao:`<p><b>Relógio Smartwatch Microwear S11 Série 11</b></p><p>Responde WhatsApp, ligações, IA, saúde e +100 esportes. Tela 2.08” HD, IP67, bateria até 5 dias.</p>` },
   mini: { nome:'Smartwatch Microwear S11 Mini 42mm Série 11', preco:169.90, precoAntigo:'R$ 189,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:5},{id:'branco',nome:'Branco',estoque:3},{id:'preto',nome:'Preto',estoque:1}], descricao:`<p>Mini 42mm, WhatsApp com resposta, IA ChatGPT, IP68, bateria 3 a 5 dias.</p>` }
 };
@@ -232,8 +232,23 @@ function fecharTudo(){ fecharCarrinho(); }
 function getPedidos(){ try{ return JSON.parse(localStorage.getItem('storm_pedidos')||'[]'); }catch(e){ return []; } }
 function salvarPedido(pedido){ let lista=getPedidos(); lista.unshift(pedido); localStorage.setItem('storm_pedidos', JSON.stringify(lista)); }
 function atualizarStatusPedido(id, novoStatus){ let lista=getPedidos(); let p=lista.find(x=>String(x.id)===String(id)); if(p){ p.status=novoStatus; localStorage.setItem('storm_pedidos', JSON.stringify(lista)); renderMeusPedidos(); } }
-function abrirMeusPedidos(){ renderMeusPedidos(); document.getElementById('pedidosModal').style.display='block'; }
+function abrirMeusPedidos(){ renderMeusPedidos(); document.getElementById('pedidosModal').style.display='block'; atualizarTodosPedidos(); }
 function fecharMeusPedidos(){ document.getElementById('pedidosModal').style.display='none'; }
+async function atualizarTodosPedidos(){
+  let lista=getPedidos();
+  let mudou=false;
+  for(let p of lista){
+    if(p.status==='pending'){
+      try{
+        let resp=await fetch('/api/consultar-pagamento?id='+p.id);
+        let st=await resp.json();
+        if(st.status==='approved'){ p.status='approved'; mudou=true; }
+      }catch(e){}
+    }
+  }
+  if(mudou){ localStorage.setItem('storm_pedidos', JSON.stringify(lista)); }
+  renderMeusPedidos();
+}
 function renderMeusPedidos(){ let lista=getPedidos(); let box=document.getElementById('listaPedidos'); if(lista.length===0){ box.innerHTML='<p style="margin-top:14px">Você ainda não tem pedidos. 🛒</p>'; return; } box.innerHTML=lista.map(p=>{ let classe='status-pendente'; let texto='⏳ PENDENTE - Aguardando pagamento'; if(p.status==='approved'||p.status==='confirmado'){ classe='status-confirmado'; texto='✅ CONFIRMADO - Pagamento aprovado'; } else if(p.status==='preparacao'){ classe='status-preparacao'; texto='📦 EM PREPARAÇÃO'; } else if(p.status==='enviado'){ classe='status-enviado'; texto='🚚 ENVIADO'; } else if(p.status==='entregue'){ classe='status-entregue'; texto='🎉 ENTREGUE'; } return `<div class="pedido-card"><b>Pedido #${p.id}</b> - ${p.data}<br><span class="status ${classe}">${texto}</span><br><br>${p.itens}<br><b>Total: R$ ${Number(p.total).toFixed(2).replace('.',',')}</b><br><small>Pagamento: ${p.pagamento}</small></div>`; }).join(''); }
 async function calcularFrete(){ let cep=document.getElementById('cepDestino').value.replace(/\D/g,''); if(cep.length!==8){alert('Digite um CEP com 8 números');return;} document.getElementById('cepCliente').value=cep; document.getElementById('fretes').innerHTML='Calculando frete...'; try{ let res=await fetch('/api/frete?cep='+cep); let dados=await res.json(); if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; } document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join(''); }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; } }
 function selFrete(n,v,el){ freteNome=n; freteValor=v; document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); renderCarrinho(); }
