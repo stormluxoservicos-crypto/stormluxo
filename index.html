@@ -105,8 +105,8 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <img src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
 <h3>Smartwatch Microwear S11 46mm Série 11</h3>
 <p>Responde WhatsApp, ligações, IA, saúde e +100 esportes</p>
-<span class="preco-antigo-destaque">De R$ 199,90</span>
-<div class="preco-destaque">R$ 179,90</div>
+<span class="preco-antigo-destaque">De R$ 169,90</span>
+<div class="preco-destaque">R$ 149,90</div>
 <button class="btn-comprar" onclick="event.stopPropagation();abrirProduto('s11')">🛒 Comprar Agora</button>
 </div>
 <div class="card-prod" data-nome="smartwatch microwear s11 mini 42mm serie 11 branco preto rose" data-cat="smartwatch promocao novidade" onclick="abrirProduto('mini')">
@@ -114,8 +114,8 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <img src="https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp">
 <h3>Smartwatch Microwear S11 Mini 42mm</h3>
 <p>Mini 42mm, WhatsApp, IA ChatGPT, IP68, 2 pulseiras</p>
-<span class="preco-antigo-destaque">De R$ 209,90</span>
-<div class="preco-destaque">R$ 189,90</div>
+<span class="preco-antigo-destaque">De R$ 189,90</span>
+<div class="preco-destaque">R$ 169,90</div>
 <button class="btn-comprar" onclick="event.stopPropagation();abrirProduto('mini')">🛒 Comprar Agora</button>
 </div>
 <div class="sem-resultado" id="semResultado">😢 Nenhum produto encontrado.<br>Tente: S11, Mini, Smartwatch</div>
@@ -197,8 +197,8 @@ O pagamento via PIX aparecerá em nome de <b>GABRIELLA CRISTINA RAMOS DOS SANTOS
 <script>
 const MP_PUBLIC_KEY='APP_USR-4fa79dfa-fde2-4b3e-8a3b-17b3ad73d28b';
 let produtos = {
-  s11: { nome:'Smartwatch Microwear S11 - Série 11, 46mm', preco:179.90, precoAntigo:'R$ 199,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:2},{id:'laranja',nome:'Laranja',estoque:5}], descricao:`<p><b>Relógio Smartwatch Microwear S11 Série 11</b></p><p>Responde WhatsApp, ligações, IA, saúde e +100 esportes. Tela 2.08” HD, IP67, bateria até 5 dias.</p>` },
-  mini: { nome:'Smartwatch Microwear S11 Mini 42mm Série 11', preco:189.90, precoAntigo:'R$ 209,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:5},{id:'branco',nome:'Branco',estoque:3},{id:'preto',nome:'Preto',estoque:1}], descricao:`<p>Mini 42mm, WhatsApp com resposta, IA ChatGPT, IP68, bateria 3 a 5 dias.</p>` }
+  s11: { nome:'Smartwatch Microwear S11 - Série 11, 46mm', preco:149.90, precoAntigo:'R$ 169,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:2},{id:'laranja',nome:'Laranja',estoque:5}], descricao:`<p><b>Relógio Smartwatch Microwear S11 Série 11</b></p><p>Responde WhatsApp, ligações, IA, saúde e +100 esportes. Tela 2.08” HD, IP67, bateria até 5 dias.</p>` },
+  mini: { nome:'Smartwatch Microwear S11 Mini 42mm Série 11', preco:169.90, precoAntigo:'R$ 189,90', fotos:['https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp'], cores:[{id:'rose',nome:'Rosé Gold',estoque:5},{id:'branco',nome:'Branco',estoque:3},{id:'preto',nome:'Preto',estoque:1}], descricao:`<p>Mini 42mm, WhatsApp com resposta, IA ChatGPT, IP68, bateria 3 a 5 dias.</p>` }
 };
 let corSelecionada={}, carrinho=[], freteValor=0, freteNome='Não selecionado', pagamento='PIX', parcelaSelecionada=1, filtroAtual='todos', produtoAberto='', fotoAtual=0, intervaloPagamento=null;
 function getTotal(){ let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0); return subtotal+freteValor; }
