@@ -23,27 +23,32 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 .qty-btn{padding:6px 12px;border-radius:8px;border:1px solid #ddd;background:#f5f5f5;font-weight:900;cursor:pointer}
 .remove-btn{background:#ffeded;color:#c00;border:0;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;margin-top:8px;width:100%}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:98;display:none}
-.thumb{width:80px;height:80px;object-fit:contain;background:#fff;padding:4px;border-radius:10px;border:2px solid #eee;cursor:pointer}
-.thumb.selected{border-color:#d4af37}
 .desc{color:#333;line-height:1.6;font-size:14px}
 .desc h3{margin:14px 0 6px;color:#111}
 .desc ul{margin-left:18px;margin-bottom:8px}
 .junto{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
 .junto img{width:160px;height:160px;object-fit:contain;background:#fff;padding:6px;border-radius:12px;border:1px solid #eee}
 .junto select{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;margin-top:8px}
-.foto-principal{width:100%;max-height:520px;object-fit:contain;background:#fff;border-radius:16px;margin:12px 0;border:1px solid #eee}
 .badge{background:#c00;color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:900}
 .preco-antigo{text-decoration:line-through;color:#888;font-size:18px}
 .cor-btn{padding:10px 16px;border-radius:20px;border:2px solid #111;background:#fff;font-weight:900;cursor:pointer;margin:2px}
 .cor-btn.active{background:#d4af37}
 .cor-btn:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
 .aviso{background:#fff3cd;border:1px solid #ffe69c;padding:12px;border-radius:10px;font-size:13px;margin-top:10px}
+/* SLIDE IGUAL ANTES */
+.slider{position:relative;width:100%;background:#fff;border:1px solid #eee;border-radius:16px;overflow:hidden;margin:12px 0}
+.slider img{width:100%;height:520px;object-fit:contain;display:none;background:#fff}
+.slider img.active{display:block}
+.slide-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.6);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;z-index:2}
+.slide-btn.prev{left:10px}.slide-btn.next{right:10px}
+.dots{text-align:center;margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ddd;margin:0 3px;cursor:pointer}
+.dot.active{background:#d4af37}
 </style></head>
 <body>
 <div class="overlay" id="overlay" onclick="fecharCarrinho()"></div>
 <div class="cart-drawer" id="cartDrawer">
-<h3>🛒 Seu Carrinho</h3>
-<div id="cartItems"></div>
+<h3>🛒 Seu Carrinho</h3><div id="cartItems"></div>
 <div id="cartTotal" style="margin-top:16px;font-weight:900;font-size:18px"></div>
 <button class="btn btn-gold" style="margin-top:12px" onclick="fecharCarrinho()">CONTINUAR COMPRANDO</button>
 <button class="btn btn-dark" style="margin-top:8px" onclick="irCheckout()">IR PARA PAGAMENTO</button>
@@ -54,31 +59,27 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 
 <div class="container">
 
-<!-- PRODUTO 1 - S11 46mm -->
+<!-- S11 -->
 <div class="card">
 <h2>Smartwatch Microwear S11 - Série 11, 46mm</h2>
-<img id="fotoPrincipal" class="foto-principal" src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<img class="thumb selected" onclick="trocarFoto(this,'https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','fotoPrincipal')" src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp','fotoPrincipal')" src="https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','fotoPrincipal')" src="https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','fotoPrincipal')" src="https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp','fotoPrincipal')" src="https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp">
-</div>
+<div class="slider" id="sliderS11">
+<img class="active" src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
+<img src="https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp">
+<img src="https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp">
+<img src="https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp">
+<img src="https://i.postimg.cc/vmb2jyH7/3-2-68d074bd6e35e.webp">
+<button class="slide-btn prev" onclick="mudarSlide('sliderS11',-1)">‹</button>
+<button class="slide-btn next" onclick="mudarSlide('sliderS11',1)">›</button>
+</div><div class="dots" id="dotsS11"></div>
 <div class="desc" style="margin-top:16px">
 <p><b>Relógio Smartwatch Microwear S11 Série 11 – Responde Mensagens, IP67</b></p>
 <p style="margin-top:8px">O Smartwatch Série 11 é um relógio inteligente moderno, completo e multifuncional, que une conectividade, saúde e estilo em um só dispositivo.</p>
 <p style="margin-top:8px"><b>Destaque:</b> Responde WhatsApp no relógio – visualize e responda mensagens por texto e voz no pulso, sem depender do celular.</p>
-<h3>Funções Inteligentes</h3>
-<ul><li>WhatsApp no relógio: envia e responde mensagens por texto e voz</li><li>Faz e recebe ligações via Bluetooth</li><li>Assistente de voz (Siri / Google) + IA: ChatGPT, DeepSeek e Grok</li><li>Notificações em tempo real: chamadas, SMS, WhatsApp e redes sociais</li><li>Agenda telefônica, controle de música e câmera do celular</li><li>Função SOS de emergência</li></ul>
-<h3>Monitoramento de Saúde</h3>
-<ul><li>Frequência cardíaca, pressão arterial, SpO2</li><li>Monitor de sono, estresse, respiração e ciclo feminino</li></ul>
-<h3>Esportes e Bem-estar</h3>
-<ul><li>Mais de 100 modalidades esportivas, GPS dinâmico, bússola</li><li>Treino antiestresse e respiração guiada</li></ul>
-<h3>Especificações Técnicas</h3>
-<ul><li>Sistema: Série S26 | Processador: JL7012F7</li><li>Tela: 2.08” HD 468x548px, 346PPI, 60Hz, multitoque</li><li>Bluetooth 5.0 + 3.0 | Bateria: 375–450mAh, até 5 dias, carregamento magnético em 2h</li><li>Compatível: Android 4.4+ / iOS 9.0+</li><li>IP67 – resistente a respingos, suor, chuva leve e poeira.</li><li>Anatel 089102415274</li></ul>
-<h3>Itens Inclusos</h3>
-<ul><li>1x Smartwatch S11 Série 11</li><li>1x Pulseira de silicone 46mm</li><li>1x Cabo carregador magnético por indução</li><li>1x Case de Acrílico</li></ul>
+<h3>Funções Inteligentes</h3><ul><li>WhatsApp no relógio: envia e responde mensagens por texto e voz</li><li>Faz e recebe ligações via Bluetooth</li><li>Assistente de voz (Siri / Google) + IA: ChatGPT, DeepSeek e Grok</li><li>Notificações em tempo real: chamadas, SMS, WhatsApp e redes sociais</li><li>Agenda telefônica, controle de música e câmera do celular</li><li>Função SOS de emergência</li></ul>
+<h3>Monitoramento de Saúde</h3><ul><li>Frequência cardíaca, pressão arterial, SpO2</li><li>Monitor de sono, estresse, respiração e ciclo feminino</li></ul>
+<h3>Esportes e Bem-estar</h3><ul><li>Mais de 100 modalidades esportivas, GPS dinâmico, bússola</li><li>Treino antiestresse e respiração guiada</li></ul>
+<h3>Especificações Técnicas</h3><ul><li>Sistema: Série S26 | Processador: JL7012F7</li><li>Tela: 2.08” HD 468x548px, 346PPI, 60Hz, multitoque</li><li>Bluetooth 5.0 + 3.0 | Bateria: 375–450mAh, até 5 dias, carregamento magnético em 2h</li><li>Compatível: Android 4.4+ / iOS 9.0+</li><li>IP67 – resistente a respingos, suor, chuva leve e poeira.</li><li>Anatel 089102415274</li></ul>
+<h3>Itens Inclusos</h3><ul><li>1x Smartwatch S11 Série 11</li><li>1x Pulseira de silicone 46mm</li><li>1x Cabo carregador magnético por indução</li><li>1x Case de Acrílico</li></ul>
 </div>
 <p style="margin:14px 0"><b>COR:</b><br>
 <button onclick="trocarCor('rose')" id="btnRose" class="cor-btn active">ROSÉ GOLD - 2 disp.</button>
@@ -89,36 +90,30 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <button class="btn btn-gold" onclick="adicionarCarrinho()">🛒 ADICIONAR AO CARRINHO</button>
 </div>
 
-<!-- PRODUTO 2 - S11 MINI -->
+<!-- MINI -->
 <div class="card">
 <span class="badge">NOVO • MINI 42mm</span>
 <h2 style="margin-top:10px">Smartwatch Microwear S11 Mini 42mm Série 11 – WhatsApp, IA Integrada</h2>
-<img id="fotoPrincipalMini" class="foto-principal" src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<img class="thumb selected" onclick="trocarFoto(this,'https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp','fotoPrincipalMini')" src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp','fotoPrincipalMini')" src="https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp','fotoPrincipalMini')" src="https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp','fotoPrincipalMini')" src="https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp','fotoPrincipalMini')" src="https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp','fotoPrincipalMini')" src="https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp">
-</div>
+<div class="slider" id="sliderMini">
+<img class="active" src="https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp">
+<img src="https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp">
+<img src="https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp">
+<img src="https://i.postimg.cc/Ss03mP4P/photo-5019570477348883265-y-693600a1d93e01.webp">
+<img src="https://i.postimg.cc/GpdgNRhK/1-2-68d074bdc653c-(1).webp">
+<img src="https://i.postimg.cc/9fCgS2Fp/2-2-68d074bdcca9b.webp">
+<button class="slide-btn prev" onclick="mudarSlide('sliderMini',-1)">‹</button>
+<button class="slide-btn next" onclick="mudarSlide('sliderMini',1)">›</button>
+</div><div class="dots" id="dotsMini"></div>
 <div class="desc" style="margin-top:16px">
 <p>O Microwear S11 Mini Série 11 é a evolução dos smartwatches compactos de alto desempenho. Projetado para quem busca tecnologia avançada em um relógio leve e elegante, ele traz recursos inéditos na categoria, como WhatsApp integrado com resposta direta, assistentes de IA (ChatGPT, DeepSeek e Grok), além de monitoramento completo de saúde e mais de 100 modalidades esportivas.</p>
-<h3>Principais Diferenciais</h3>
-<ul><li>WhatsApp no relógio: visualize e responda por texto e voz</li><li>IA: ChatGPT, DeepSeek e Grok</li><li>NFC para fechaduras eletrônicas (não é para pagamentos)</li><li>Tradutor, Ilha Dinâmica, Motion Game, Bússola, Anti-enjoo</li></ul>
-<h3>Funções Inteligentes</h3>
-<ul><li>Faz e recebe chamadas Bluetooth, notificações, agenda, SOS, assistente de voz</li></ul>
-<h3>Monitoramento de Saúde</h3>
-<ul><li>SpO2, cardíaco, sono, ciclo feminino, respiração, análise semanal no app</li></ul>
-<h3>Esportes</h3>
-<ul><li>GPS dinâmico, +100 modalidades com ícones animados</li></ul>
-<h3>Tela e Sistema</h3>
-<ul><li>S26 | Tela 1.85" 390x440px 340PPI 120Hz | Bluetooth 3.0 + 5.1</li><li>Bateria 200-280mAh, 2h carga, 3-5 dias</li><li>IP68 - resistente a respingos, chuva leve, suor e poeira</li></ul>
+<h3>Principais Diferenciais</h3><ul><li>WhatsApp no relógio: visualize e responda por texto e voz</li><li>IA: ChatGPT, DeepSeek e Grok</li><li>NFC para fechaduras eletrônicas (não é para pagamentos)</li><li>Tradutor, Ilha Dinâmica, Motion Game, Bússola, Anti-enjoo</li></ul>
+<h3>Funções Inteligentes</h3><ul><li>Faz e recebe chamadas Bluetooth, notificações, agenda, SOS, assistente de voz</li></ul>
+<h3>Monitoramento de Saúde</h3><ul><li>SpO2, cardíaco, sono, ciclo feminino, respiração, análise semanal no app</li></ul>
+<h3>Esportes</h3><ul><li>GPS dinâmico, +100 modalidades com ícones animados</li></ul>
+<h3>Tela e Sistema</h3><ul><li>S26 | Tela 1.85" 390x440px 340PPI 120Hz | Bluetooth 3.0 + 5.1</li><li>Bateria 200-280mAh, 2h carga, 3-5 dias</li><li>IP68 - resistente a respingos, chuva leve, suor e poeira</li></ul>
 <div class="aviso">⚠️ Não molhar em água quente, morna ou salgada. Não tomar banho e não utilizar no mar. IP68 é resistência, não prova d'água total. Danos por submersão não são cobertos pela garantia.</div>
-<h3>Compatibilidade</h3>
-<ul><li>Android 4.4+ / iOS 9.0+ | Pulseiras 38-41mm | App MActive Pro | Anatel 089102415274</li></ul>
-<h3>Conteúdo da Embalagem</h3>
-<ul><li>1 Smartwatch S11 Mini 42mm</li><li>2 Pulseiras 40mm</li><li>1 Carregador</li></ul>
+<h3>Compatibilidade</h3><ul><li>Android 4.4+ / iOS 9.0+ | Pulseiras 38-41mm | App MActive Pro | Anatel 089102415274</li></ul>
+<h3>Conteúdo da Embalagem</h3><ul><li>1 Smartwatch S11 Mini 42mm</li><li>2 Pulseiras 40mm</li><li>1 Carregador</li></ul>
 </div>
 <p style="margin:14px 0"><b>COR:</b><br>
 <button onclick="trocarCorMini('rose')" id="btnMiniRose" class="cor-btn active">ROSÉ GOLD - 5 disp.</button>
@@ -130,37 +125,32 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <button class="btn btn-gold" onclick="adicionarCarrinhoMini()">🛒 ADICIONAR MINI AO CARRINHO</button>
 </div>
 
-<!-- PRODUTO 3 - S11 PRO AMOLED NOVO -->
+<!-- S11 PRO -->
 <div class="card">
 <span class="badge">NOVO • AMOLED • 2GB</span>
 <h2 style="margin-top:10px">Smartwatch Microwear S11 Pro Amoled 2GB Série 11</h2>
-<img id="fotoPrincipalPro" class="foto-principal" src="https://i.postimg.cc/4xvMFNtj/4-68d0811546d66.webp">
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<img class="thumb selected" onclick="trocarFoto(this,'https://i.postimg.cc/4xvMFNtj/4-68d0811546d66.webp','fotoPrincipalPro')" src="https://i.postimg.cc/4xvMFNtj/4-68d0811546d66.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/CKFtyTsk/8-68d081161fa93.webp','fotoPrincipalPro')" src="https://i.postimg.cc/CKFtyTsk/8-68d081161fa93.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/Tw14wVSM/1-2-68d0748b8de0a.webp','fotoPrincipalPro')" src="https://i.postimg.cc/Tw14wVSM/1-2-68d0748b8de0a.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/3W5SnPxs/17-68d0811546d67.webp','fotoPrincipalPro')" src="https://i.postimg.cc/3W5SnPxs/17-68d0811546d67.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/sfQ3H7Xs/2-2-68d0748b9b492.webp','fotoPrincipalPro')" src="https://i.postimg.cc/sfQ3H7Xs/2-2-68d0748b9b492.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/hPVccnT6/3-2-68d0748b6b4e3.webp','fotoPrincipalPro')" src="https://i.postimg.cc/hPVccnT6/3-2-68d0748b6b4e3.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/nLhJ4Q5B/7-68d081160e16e.webp','fotoPrincipalPro')" src="https://i.postimg.cc/nLhJ4Q5B/7-68d081160e16e.webp">
-<img class="thumb" onclick="trocarFoto(this,'https://i.postimg.cc/G2BnNnb4/untitled-68d07f76dcee81.webp','fotoPrincipalPro')" src="https://i.postimg.cc/G2BnNnb4/untitled-68d07f76dcee81.webp">
-</div>
+<div class="slider" id="sliderPro">
+<img class="active" src="https://i.postimg.cc/4xvMFNtj/4-68d0811546d66.webp">
+<img src="https://i.postimg.cc/CKFtyTsk/8-68d081161fa93.webp">
+<img src="https://i.postimg.cc/Tw14wVSM/1-2-68d0748b8de0a.webp">
+<img src="https://i.postimg.cc/3W5SnPxs/17-68d0811546d67.webp">
+<img src="https://i.postimg.cc/sfQ3H7Xs/2-2-68d0748b9b492.webp">
+<img src="https://i.postimg.cc/hPVccnT6/3-2-68d0748b6b4e3.webp">
+<img src="https://i.postimg.cc/nLhJ4Q5B/7-68d081160e16e.webp">
+<img src="https://i.postimg.cc/G2BnNnb4/untitled-68d07f76dcee81.webp">
+<button class="slide-btn prev" onclick="mudarSlide('sliderPro',-1)">‹</button>
+<button class="slide-btn next" onclick="mudarSlide('sliderPro',1)">›</button>
+</div><div class="dots" id="dotsPro"></div>
 <div class="desc" style="margin-top:16px">
 <p><b>Smartwatch Microwear S11 Pro 2GB – Série 11 AMOLED</b></p>
 <p style="margin-top:8px"><b>Destaque Principal:</b> Responde WhatsApp direto no relógio! Visualize, dite e envie mensagens por texto ou voz sem precisar do celular.</p>
 <p style="margin-top:8px">O Microwear S11 Pro Série 11 é o smartwatch mais completo da sua categoria. Equipado com tela AMOLED 2,02” ultra nítida, 2GB de memória interna, processador de última geração e função exclusiva de responder WhatsApp no pulso, ele une saúde, esportes, produtividade e tecnologia de ponta em um só dispositivo.</p>
 <p>Compatível com Android e iOS, ele traz integrações com IA (ChatGPT, DeepSeek e Grok), GPS dinâmico (via smartphone), mais de 100 modalidades esportivas, além de funções inteligentes que tornam o dia a dia mais prático.</p>
-<h3>Funções Inteligentes</h3>
-<ul><li>WhatsApp no relógio: visualizar, responder e enviar mensagens de texto e voz</li><li>Integrações de IA: ChatGPT, DeepSeek e Grok</li><li>Faz e recebe ligações pelo Bluetooth</li><li>Assistente de voz + Ilha Dinâmica</li><li>Notificações em tempo real: WhatsApp, redes sociais, chamadas e SMS</li><li>Agenda telefônica com contatos salvos no relógio</li><li>Chamada SOS de emergência</li><li>Tradutor de idiomas integrado</li><li>Controle remoto da câmera do celular</li><li>Controle de música (streaming ou arquivos armazenados)</li><li>Motion Game e mini jogos embutidos</li><li>NFC para fechaduras eletrônicas (não é para pagamentos)</li><li>Controle remoto de apresentações (slides)</li><li>Compartilhamento de localização em tempo real</li><li>Desbloqueio do celular via relógio</li><li>Calculadora, cronômetro, contagem regressiva e despertador</li><li>Lanterna e modo abajur</li><li>Previsão do tempo em tempo real</li><li>Modo noturno / não perturbe</li><li>Abas de atalhos rápidos personalizáveis</li></ul>
-<h3>Saúde & Bem-estar</h3>
-<ul><li>Monitoramento cardíaco 24h</li><li>Oxímetro (SpO₂)</li><li>Monitor de sono detalhado</li><li>Controle do ciclo feminino</li><li>Análise de saúde semanal no aplicativo</li><li>Medidor de estresse, ansiedade e treino de respiração</li><li>Função anti-enjoo para viagens longas</li><li>Medidor de decibéis (nível de ruído)</li><li>Contador de passos, calorias e distância percorrida</li></ul>
-<h3>Especificações Técnicas</h3>
-<ul><li>Sistema Operacional: S26</li><li>Processador: JL7012F7</li><li>Tela: AMOLED 2,02” – 410×480px – 348PPI – 120Hz</li><li>Sensibilidade: multi-toque completo</li><li>Memória interna: 2GB (músicas, fotos e áudios)</li><li>Bateria: 375–400mAh (carga completa em até 2h)</li><li>Bluetooth: 3.0 + 5.1</li><li>Compatibilidade: Android 4.4+ | iOS 9.0+</li><li>Pulseiras compatíveis: 42mm até 49mm</li></ul>
-<h3>Resistência à Água – IP68</h3>
-<p>Resistente a respingos, chuva leve, suor e poeira. Não recomendado para mergulho prolongado, sauna, água salgada ou banho quente. Não pressionar botões dentro da água. Uso incorreto anula a garantia.</p>
-<p>Anatel 089102415274</p>
-<h3>Itens Inclusos</h3>
-<ul><li>1x Smartwatch S11 Pro Série 11</li><li>1x Pulseira de silicone 46mm</li><li>1x Cabo carregador magnético por indução</li><li>1x case de Acrilico</li></ul>
+<h3>Funções Inteligentes</h3><ul><li>WhatsApp no relógio: visualizar, responder e enviar mensagens de texto e voz</li><li>Integrações de IA: ChatGPT, DeepSeek e Grok</li><li>Faz e recebe ligações pelo Bluetooth</li><li>Assistente de voz + Ilha Dinâmica</li><li>Notificações em tempo real: WhatsApp, redes sociais, chamadas e SMS</li><li>Agenda telefônica com contatos salvos no relógio</li><li>Chamada SOS de emergência</li><li>Tradutor de idiomas integrado</li><li>Controle remoto da câmera do celular</li><li>Controle de música (streaming ou arquivos armazenados)</li><li>Motion Game e mini jogos embutidos</li><li>NFC para fechaduras eletrônicas (não é para pagamentos)</li><li>Controle remoto de apresentações (slides)</li><li>Compartilhamento de localização em tempo real</li><li>Desbloqueio do celular via relógio</li><li>Calculadora, cronômetro, contagem regressiva e despertador</li><li>Lanterna e modo abajur</li><li>Previsão do tempo em tempo real</li><li>Modo noturno / não perturbe</li><li>Abas de atalhos rápidos personalizáveis</li></ul>
+<h3>Saúde & Bem-estar</h3><ul><li>Monitoramento cardíaco 24h</li><li>Oxímetro (SpO₂)</li><li>Monitor de sono detalhado</li><li>Controle do ciclo feminino</li><li>Análise de saúde semanal no aplicativo</li><li>Medidor de estresse, ansiedade e treino de respiração</li><li>Função anti-enjoo para viagens longas</li><li>Medidor de decibéis (nível de ruído)</li><li>Contador de passos, calorias e distância percorrida</li></ul>
+<h3>Especificações Técnicas</h3><ul><li>Sistema Operacional: S26</li><li>Processador: JL7012F7</li><li>Tela: AMOLED 2,02” – 410×480px – 348PPI – 120Hz</li><li>Sensibilidade: multi-toque completo</li><li>Memória interna: 2GB (músicas, fotos e áudios)</li><li>Bateria: 375–400mAh (carga completa em até 2h)</li><li>Bluetooth: 3.0 + 5.1</li><li>Compatibilidade: Android 4.4+ | iOS 9.0+</li><li>Pulseiras compatíveis: 42mm até 49mm</li></ul>
+<h3>Resistência à Água – IP68</h3><p>Resistente a respingos, chuva leve, suor e poeira. Não recomendado para mergulho prolongado, sauna, água salgada ou banho quente. Não pressionar botões dentro da água. Uso incorreto anula a garantia.</p><p>Anatel 089102415274</p>
+<h3>Itens Inclusos</h3><ul><li>1x Smartwatch S11 Pro Série 11</li><li>1x Pulseira de silicone 46mm</li><li>1x Cabo carregador magnético por indução</li><li>1x case de Acrilico</li></ul>
 </div>
 <p style="margin:14px 0"><b>COR:</b><br>
 <button onclick="trocarCorPro('rose')" id="btnProRose" class="cor-btn active">ROSÉ GOLD - 3 disp.</button>
@@ -172,46 +162,32 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 </div>
 
 <!-- COMPRE JUNTO S11 -->
-<div class="card">
-<h2 style="text-align:center">COMPRE JUNTO</h2>
-<div style="width:60px;height:3px;background:#111;margin:8px auto 16px"></div>
+<div class="card"><h2 style="text-align:center">COMPRE JUNTO</h2><div style="width:60px;height:3px;background:#111;margin:8px auto 16px"></div>
 <div class="junto">
 <div style="flex:1;min-width:160px"><img src="https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp"><p><b>Smartwatch Microwear S11</b><br><b>R$ 149,90</b></p><select id="corRelogioJunto"><option value="Rosé Gold">Rosé Gold</option><option value="Laranja">Laranja</option></select></div>
 <div style="font-size:28px;font-weight:900">+</div>
 <div style="flex:1;min-width:160px"><img src="https://i.postimg.cc/ry1grmGm/01-6237913c13d2b.webp"><p><b>Pulseira De Aço Milanese</b><br><b>R$ 30,00</b></p><select id="corPulseira"><option>Black</option><option>Pink gold</option><option>Champagne gold</option><option>Blue</option><option>Mosaic gold</option><option>Rose gold</option><option>Gold</option><option>Orange</option><option>Sky blue</option><option>Dark green</option></select></div>
 <div style="font-size:28px;font-weight:900">=</div>
 <div style="flex:1;min-width:160px"><p>Leve os 2 por</p><p style="font-size:26px;font-weight:900;color:#0a7d2c">R$ 179,90</p><button class="btn" style="background:#1a9a3a;color:#fff;margin-top:10px" onclick="comprarJunto()">COMPRAR OS 2 PRODUTOS</button></div>
-</div>
-</div>
+</div></div>
 
-<!-- COMPRE JUNTO S11 PRO -->
-<div class="card">
-<h2 style="text-align:center">COMPRE JUNTO - S11 PRO</h2>
-<div style="width:60px;height:3px;background:#111;margin:8px auto 16px"></div>
+<!-- COMPRE JUNTO PRO -->
+<div class="card"><h2 style="text-align:center">COMPRE JUNTO - S11 PRO</h2><div style="width:60px;height:3px;background:#111;margin:8px auto 16px"></div>
 <div class="junto">
 <div style="flex:1;min-width:160px"><img src="https://i.postimg.cc/4xvMFNtj/4-68d0811546d66.webp"><p><b>Smartwatch S11 Pro Amoled</b><br><b>R$ 179,90</b></p><select id="corRelogioJuntoPro"><option value="Rosé Gold">Rosé Gold</option></select></div>
 <div style="font-size:28px;font-weight:900">+</div>
 <div style="flex:1;min-width:160px"><img src="https://i.postimg.cc/ry1grmGm/01-6237913c13d2b.webp"><p><b>Pulseira De Aço Milanese</b><br><b>R$ 30,00</b></p><select id="corPulseiraPro"><option>Black</option><option>Pink gold</option><option>Champagne gold</option><option>Blue</option><option>Mosaic gold</option><option>Rose gold</option><option>Gold</option><option>Orange</option><option>Sky blue</option><option>Dark green</option></select></div>
 <div style="font-size:28px;font-weight:900">=</div>
 <div style="flex:1;min-width:160px"><p>Leve os 2 por</p><p style="font-size:26px;font-weight:900;color:#0a7d2c">R$ 209,90</p><button class="btn" style="background:#1a9a3a;color:#fff;margin-top:10px" onclick="comprarJuntoPro()">COMPRAR OS 2 PRODUTOS</button></div>
-</div>
-</div>
+</div></div>
 
 <!-- FRETE -->
-<div class="card">
-<strong>1 - CALCULAR FRETE - SUPER FRETE (REAL)</strong><br><small>De: <b>01005-000</b> para o CEP do cliente - Caixa 10x10x19 - 300g</small><br><br>
+<div class="card"><strong>1 - CALCULAR FRETE - SUPER FRETE (REAL)</strong><br><small>De: <b>01005-000</b> para o CEP do cliente - Caixa 10x10x19 - 300g</small><br><br>
 <input id="cepDestino" placeholder="Digite o CEP - ex: 05814100">
-<button class="btn btn-dark" onclick="calcularFrete()">CALCULAR FRETE REAL</button>
-<div id="fretes"></div>
-</div>
+<button class="btn btn-dark" onclick="calcularFrete()">CALCULAR FRETE REAL</button><div id="fretes"></div></div>
 
-<div class="checkout" id="checkoutBox">
-<h3>2 - DADOS PARA ENTREGA + NOTA / ETIQUETA</h3>
-<input id="nome" placeholder="Nome completo *">
-<input id="cepCliente" placeholder="CEP *">
-<input id="telefone" placeholder="Telefone / WhatsApp *">
-<input id="cpf" placeholder="CPF *">
-<input id="email" placeholder="E-mail *">
+<div class="checkout" id="checkoutBox"><h3>2 - DADOS PARA ENTREGA + NOTA / ETIQUETA</h3>
+<input id="nome" placeholder="Nome completo *"><input id="cepCliente" placeholder="CEP *"><input id="telefone" placeholder="Telefone / WhatsApp *"><input id="cpf" placeholder="CPF *"><input id="email" placeholder="E-mail *">
 <h3 style="margin-top:16px">3 - FORMAS DE PAGAMENTO</h3>
 <div class="pay-opt selected" onclick="selPay('PIX',this)">⚡ PIX - sem taxa</div>
 <div class="pay-opt" onclick="selPay('Cartão de Crédito',this)">💳 Cartão de Crédito - taxa aplicada</div>
@@ -225,89 +201,87 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #d
 <script>
 let cor='rose', corMini='rose', corPro='rose', freteValor=0, freteNome='Não selecionado', pagamento='PIX';
 let carrinho=[];
-function trocarFoto(el,src,id){ document.getElementById(id).src=src; document.querySelectorAll('#'+id+' + div .thumb').forEach(t=>t.classList.remove('selected')); el.classList.add('selected'); }
+let slides={sliderS11:0,sliderMini:0,sliderPro:0};
+function initDots(){
+  ['sliderS11','sliderMini','sliderPro'].forEach(id=>{
+    let imgs=document.querySelectorAll('#'+id+' img');
+    let dotsId=id==='sliderS11'?'dotsS11':id==='sliderMini'?'dotsMini':'dotsPro';
+    document.getElementById(dotsId).innerHTML=Array.from(imgs).map((_,i)=>`<span class="dot ${i===0?'active':''}" onclick="irSlide('${id}',${i})"></span>`).join('');
+  });
+}
+function mostrarSlide(id){
+  let imgs=document.querySelectorAll('#'+id+' img');
+  imgs.forEach((im,i)=>im.classList.toggle('active',i===slides[id]));
+  let dotsId=id==='sliderS11'?'dotsS11':id==='sliderMini'?'dotsMini':'dotsPro';
+  document.querySelectorAll('#'+dotsId+' .dot').forEach((d,i)=>d.classList.toggle('active',i===slides[id]));
+}
+function mudarSlide(id,dir){ let n=document.querySelectorAll('#'+id+' img').length; slides[id]=(slides[id]+dir+n)%n; mostrarSlide(id); }
+function irSlide(id,i){ slides[id]=i; mostrarSlide(id); }
 function trocarCor(n){
   cor=n;
   document.getElementById('btnRose').classList.toggle('active',n==='rose');
   document.getElementById('btnLaranja').classList.toggle('active',n==='laranja');
-  if(n==='rose'){ document.getElementById('fotoPrincipal').src='https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp'; document.getElementById('estoqueInfo').innerText='✅ Rosé Gold - 2 unidades disponíveis'; }
-  else { document.getElementById('fotoPrincipal').src='https://i.postimg.cc/8CNX3GPK/microwear-s11-serie-11-69a0955c25125.webp'; document.getElementById('estoqueInfo').innerText='✅ Laranja - 5 unidades disponíveis'; }
+  if(n==='rose'){ document.getElementById('estoqueInfo').innerText='✅ Rosé Gold - 2 unidades disponíveis'; }
+  else { document.getElementById('estoqueInfo').innerText='✅ Laranja - 5 unidades disponíveis'; }
 }
 function trocarCorMini(n){
   corMini=n;
   document.getElementById('btnMiniRose').classList.toggle('active',n==='rose');
   document.getElementById('btnMiniBranco').classList.toggle('active',n==='branco');
   document.getElementById('btnMiniPreto').classList.toggle('active',n==='preto');
-  if(n==='rose'){ document.getElementById('fotoPrincipalMini').src='https://i.postimg.cc/VNmZTwL4/6-68d074bd834e2.webp'; document.getElementById('estoqueInfoMini').innerText='✅ Rosé Gold - 5 unidades disponíveis'; }
-  if(n==='branco'){ document.getElementById('fotoPrincipalMini').src='https://i.postimg.cc/Gm2ZKYzf/4-693601472b04f.webp'; document.getElementById('estoqueInfoMini').innerText='✅ Branco - 3 unidades disponíveis'; }
-  if(n==='preto'){ document.getElementById('fotoPrincipalMini').src='https://i.postimg.cc/ZqvXtSGC/6-6936015739571.webp'; document.getElementById('estoqueInfoMini').innerText='✅ Preto - 1 unidade disponível - ÚLTIMA!'; }
+  if(n==='rose') document.getElementById('estoqueInfoMini').innerText='✅ Rosé Gold - 5 unidades disponíveis';
+  if(n==='branco') document.getElementById('estoqueInfoMini').innerText='✅ Branco - 3 unidades disponíveis';
+  if(n==='preto') document.getElementById('estoqueInfoMini').innerText='✅ Preto - 1 unidade disponível - ÚLTIMA!';
 }
 function trocarCorPro(n){ corPro=n; }
 function adicionarCarrinho(){
   let nomeCor = cor==='rose'?'Rosé Gold':'Laranja';
   let nome = 'S11 46mm '+nomeCor;
-  let achado = carrinho.find(i=>i.nome===nome);
-  if(achado){ achado.qtd++; } else { carrinho.push({nome:nome, preco:149.90, qtd:1, tipo:'relogio'}); }
+  let a=carrinho.find(i=>i.nome===nome); if(a) a.qtd++; else carrinho.push({nome:nome, preco:149.90, qtd:1, tipo:'relogio'});
   renderCarrinho(); abrirCarrinho();
 }
 function adicionarCarrinhoMini(){
   let nomeCor = corMini==='rose'?'Rosé Gold':corMini==='branco'?'Branco':'Preto';
   let nome = 'S11 Mini 42mm '+nomeCor;
-  let achado = carrinho.find(i=>i.nome===nome);
-  if(achado){ achado.qtd++; } else { carrinho.push({nome:nome, preco:169.90, qtd:1, tipo:'relogio'}); }
+  let a=carrinho.find(i=>i.nome===nome); if(a) a.qtd++; else carrinho.push({nome:nome, preco:169.90, qtd:1, tipo:'relogio'});
   renderCarrinho(); abrirCarrinho();
 }
 function adicionarCarrinhoPro(){
-  let nome = 'S11 Pro Amoled Rosé Gold';
-  let achado = carrinho.find(i=>i.nome===nome);
-  if(achado){ achado.qtd++; } else { carrinho.push({nome:nome, preco:179.90, qtd:1, tipo:'relogio'}); }
+  let nome='S11 Pro Amoled Rosé Gold';
+  let a=carrinho.find(i=>i.nome===nome); if(a) a.qtd++; else carrinho.push({nome:nome, preco:179.90, qtd:1, tipo:'relogio'});
   renderCarrinho(); abrirCarrinho();
 }
 function comprarJunto(){
-  let corRel = document.getElementById('corRelogioJunto').value;
-  let corPul = document.getElementById('corPulseira').value;
-  let n1='S11 46mm '+corRel;
-  let a1=carrinho.find(i=>i.nome===n1); if(a1){a1.qtd++;} else {carrinho.push({nome:n1, preco:149.90, qtd:1, tipo:'relogio'});}
-  let n2='Pulseira Milanese '+corPul;
-  let a2=carrinho.find(i=>i.nome===n2); if(a2){a2.qtd++;} else {carrinho.push({nome:n2, preco:30.00, qtd:1, tipo:'pulseira'});}
+  let corRel=document.getElementById('corRelogioJunto').value; let corPul=document.getElementById('corPulseira').value;
+  let n1='S11 46mm '+corRel; let a1=carrinho.find(i=>i.nome===n1); if(a1) a1.qtd++; else carrinho.push({nome:n1, preco:149.90, qtd:1, tipo:'relogio'});
+  let n2='Pulseira Milanese '+corPul; let a2=carrinho.find(i=>i.nome===n2); if(a2) a2.qtd++; else carrinho.push({nome:n2, preco:30.00, qtd:1, tipo:'pulseira'});
   renderCarrinho(); abrirCarrinho();
 }
 function comprarJuntoPro(){
-  let corRel = document.getElementById('corRelogioJuntoPro').value;
-  let corPul = document.getElementById('corPulseiraPro').value;
-  let n1='S11 Pro Amoled '+corRel;
-  let a1=carrinho.find(i=>i.nome===n1); if(a1){a1.qtd++;} else {carrinho.push({nome:n1, preco:179.90, qtd:1, tipo:'relogio'});}
-  let n2='Pulseira Milanese '+corPul;
-  let a2=carrinho.find(i=>i.nome===n2); if(a2){a2.qtd++;} else {carrinho.push({nome:n2, preco:30.00, qtd:1, tipo:'pulseira'});}
+  let corRel=document.getElementById('corRelogioJuntoPro').value; let corPul=document.getElementById('corPulseiraPro').value;
+  let n1='S11 Pro Amoled '+corRel; let a1=carrinho.find(i=>i.nome===n1); if(a1) a1.qtd++; else carrinho.push({nome:n1, preco:179.90, qtd:1, tipo:'relogio'});
+  let n2='Pulseira Milanese '+corPul; let a2=carrinho.find(i=>i.nome===n2); if(a2) a2.qtd++; else carrinho.push({nome:n2, preco:30.00, qtd:1, tipo:'pulseira'});
   renderCarrinho(); abrirCarrinho();
 }
 function calcTaxaCartao(){
   if(pagamento==='PIX') return 0;
-  let subtotal = carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
   if(subtotal===0) return 0;
   if(subtotal>=300) return 12;
-  let qtdRelogio = carrinho.filter(i=>i.tipo==='relogio').reduce((s,i)=>s+i.qtd,0);
+  let qtdRelogio=carrinho.filter(i=>i.tipo==='relogio').reduce((s,i)=>s+i.qtd,0);
   return qtdRelogio*7.50;
 }
 function renderCarrinho(){
-  let totalQtd = carrinho.reduce((s,i)=>s+i.qtd,0);
-  document.getElementById('cartCount').innerText = totalQtd;
-  let box = document.getElementById('cartItems');
+  let totalQtd=carrinho.reduce((s,i)=>s+i.qtd,0);
+  document.getElementById('cartCount').innerText=totalQtd;
+  let box=document.getElementById('cartItems');
   if(carrinho.length===0){ box.innerHTML='<p style="margin-top:12px">Seu carrinho está vazio.</p>'; document.getElementById('cartTotal').innerHTML=''; atualizarResumo(); return; }
-  box.innerHTML = carrinho.map((item,idx)=>`
-    <div class="cart-item">
-      <b>${item.nome}</b><br><small>R$ ${item.preco.toFixed(2).replace('.',',')} cada</small><br><br>
-      <button class="qty-btn" onclick="mudarQtd(${idx},-1)">-</button>
-      <b style="padding:0 10px">${item.qtd}</b>
-      <button class="qty-btn" onclick="mudarQtd(${idx},1)">+</button>
-      <div style="margin-top:8px"><b>Subtotal: R$ ${(item.preco*item.qtd).toFixed(2).replace('.',',')}</b></div>
-      <button class="remove-btn" onclick="removerItem(${idx})">🗑️ Remover produto</button>
-    </div>`).join('');
-  let subtotal = carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
-  document.getElementById('cartTotal').innerHTML = 'Subtotal: R$ '+subtotal.toFixed(2).replace('.',',')+'<br><small>+ frete + taxa cartão se houver</small>';
+  box.innerHTML=carrinho.map((item,idx)=>`<div class="cart-item"><b>${item.nome}</b><br><small>R$ ${item.preco.toFixed(2).replace('.',',')} cada</small><br><br><button class="qty-btn" onclick="mudarQtd(${idx},-1)">-</button><b style="padding:0 10px">${item.qtd}</b><button class="qty-btn" onclick="mudarQtd(${idx},1)">+</button><div style="margin-top:8px"><b>Subtotal: R$ ${(item.preco*item.qtd).toFixed(2).replace('.',',')}</b></div><button class="remove-btn" onclick="removerItem(${idx})">🗑️ Remover produto</button></div>`).join('');
+  let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  document.getElementById('cartTotal').innerHTML='Subtotal: R$ '+subtotal.toFixed(2).replace('.',',')+'<br><small>+ frete + taxa cartão se houver</small>';
   atualizarResumo();
 }
-function mudarQtd(idx,delta){ carrinho[idx].qtd += delta; if(carrinho[idx].qtd<=0){ carrinho.splice(idx,1); } renderCarrinho(); }
+function mudarQtd(idx,delta){ carrinho[idx].qtd+=delta; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); renderCarrinho(); }
 function removerItem(idx){ if(confirm('Remover esse produto do carrinho?')){ carrinho.splice(idx,1); renderCarrinho(); } }
 function abrirCarrinho(){ document.getElementById('cartDrawer').style.display='block'; document.getElementById('overlay').style.display='block'; }
 function fecharCarrinho(){ document.getElementById('cartDrawer').style.display='none'; document.getElementById('overlay').style.display='none'; }
@@ -317,9 +291,7 @@ async function calcularFrete(){
   if(cep.length!==8){alert('Digite um CEP com 8 números');return;}
   document.getElementById('cepCliente').value=cep;
   document.getElementById('fretes').innerHTML='Calculando frete real...';
-  try{
-    let res=await fetch('/.netlify/functions/frete?cep='+cep);
-    let dados=await res.json();
+  try{ let res=await fetch('/.netlify/functions/frete?cep='+cep); let dados=await res.json();
     if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; }
     document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join('');
   }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; }
@@ -327,22 +299,20 @@ async function calcularFrete(){
 function selFrete(n,v,el){freteNome=n;freteValor=v;document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');atualizarResumo();}
 function selPay(n,el){pagamento=n;document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');atualizarResumo();}
 function atualizarResumo(){
-  let subtotal = carrinho.length ? carrinho.reduce((s,i)=>s+i.preco*i.qtd,0) : 0;
-  let desc = carrinho.length ? carrinho.map(i=>i.nome+' x'+i.qtd).join(', ') : 'Nenhum produto ainda';
-  let taxa = calcTaxaCartao();
-  let total=subtotal+freteValor+taxa;
+  let subtotal=carrinho.length?carrinho.reduce((s,i)=>s+i.preco*i.qtd,0):0;
+  let desc=carrinho.length?carrinho.map(i=>i.nome+' x'+i.qtd).join(', '):'Nenhum produto ainda';
+  let taxa=calcTaxaCartao(); let total=subtotal+freteValor+taxa;
   document.getElementById('resumo').innerHTML=`Produto: ${desc} - R$ ${subtotal.toFixed(2).replace('.',',')}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2).replace('.',',')}<br>Taxa cartão: R$ ${taxa.toFixed(2).replace('.',',')}<br>Pagamento: ${pagamento}<br><b>Total: R$ ${total.toFixed(2).replace('.',',')}</b>`;
 }
 function finalizar(){
   let nome=document.getElementById('nome').value, cep=document.getElementById('cepCliente').value, tel=document.getElementById('telefone').value, cpf=document.getElementById('cpf').value, email=document.getElementById('email').value;
   if(!nome||!cep||!tel||!cpf||!email){alert('Preencha: Nome, CEP, Telefone, CPF e E-mail');return;}
   if(carrinho.length===0){ alert('Adicione o produto ao carrinho primeiro!'); return; }
-  let desc = carrinho.map(i=>i.nome+' x'+i.qtd).join(', ');
-  let subtotal = carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
-  let taxa = calcTaxaCartao();
-  let total=subtotal+freteValor+taxa;
+  let desc=carrinho.map(i=>i.nome+' x'+i.qtd).join(', ');
+  let subtotal=carrinho.reduce((s,i)=>s+i.preco*i.qtd,0);
+  let taxa=calcTaxaCartao(); let total=subtotal+freteValor+taxa;
   let c=document.getElementById('comprovante'); c.style.display='block';
   c.innerHTML=`<b>✅ COMPROVANTE - STORM LUXO</b><br>Cliente: ${nome}<br>Telefone: ${tel}<br>CPF: ${cpf}<br>E-mail: ${email}<br>CEP: ${cep}<br><br>Produto: ${desc} - R$ ${subtotal.toFixed(2)}<br>Frete (${freteNome}): R$ ${freteValor.toFixed(2)}<br>Taxa cartão: R$ ${taxa.toFixed(2)}<br>Pagamento: ${pagamento} via Mercado Pago<br><b>Total: R$ ${total.toFixed(2)}</b><br><br>Remetente: Rua Benjamin Constant, 153, Sala 102 - Sé, SP - 01005-000<br><small>Nota + Etiqueta geradas para a loja.</small>`;
 }
-atualizarResumo();
+initDots(); atualizarResumo();
 </script></body></html>
