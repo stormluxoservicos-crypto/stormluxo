@@ -218,9 +218,8 @@ async function calcularFrete(){
     const dados = await res.json();
     if(!Array.isArray(dados) || dados.length === 0){ box.innerHTML = 'Sem frete para esse CEP'; return; }
     box.innerHTML = dados.map(f => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><span>${f.nome} - ${f.prazo} dias úteis</span><b>R$ ${Number(f.preco).toFixed(2).replace('.',',')}</b></div>`).join('');
-  }catch(e){
-    box.innerHTML = 'Erro ao calcular. Tente de novo.';
-  }
+}catch(e){
+  box.innerHTML = 'ERRO: ' + e.message;
 }
 function selFrete(n,v,el){ if(verificaFreteGratis()){ freteValor=0; freteNome='Frete Grátis'; freteSelecionado=true; renderCarrinho(); return; } freteNome=n; freteValor=v; freteSelecionado=true; document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); renderCarrinho(); }
 function irParaCheckout(){ if(carrinho.length===0){ alert('Adicione um produto ao carrinho primeiro!'); return; } if(!podeComprar()){ alert('Escolha o frete antes de continuar! Digite seu CEP e clique em CALCULAR FRETE.'); return; } verificaFreteGratis(); fecharCarrinho(); document.getElementById('checkoutModal').style.display='block'; proximaEtapa(1); atualizarResumoCheckout(); }
