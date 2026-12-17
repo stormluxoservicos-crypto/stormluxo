@@ -208,7 +208,20 @@ function abrirMeusPedidos(){ renderMeusPedidos(); document.getElementById('pedid
 function fecharMeusPedidos(){ document.getElementById('pedidosModal').style.display='none'; }
 async function atualizarTodosPedidos(){ let lista=getPedidos(); let mudou=false; for(let p of lista){ if(p.status==='pending'){ try{ let resp=await fetch('/api/consultar-pagamento?id='+p.id); let st=await resp.json(); if(st.status==='approved'){ p.status='approved'; mudou=true; } }catch(e){} } } if(mudou){ localStorage.setItem('storm_pedidos', JSON.stringify(lista)); } renderMeusPedidos(); }
 function renderMeusPedidos(){ let lista=getPedidos(); let box=document.getElementById('listaPedidos'); if(lista.length===0){ box.innerHTML='<p style="margin-top:14px">Você ainda não tem pedidos. 🛒</p>'; return; } box.innerHTML=lista.map(p=>{ let classe='status-pendente'; let texto='⏳ PENDENTE - Aguardando pagamento'; if(p.status==='approved'||p.status==='confirmado'){ classe='status-confirmado'; texto='✅ CONFIRMADO - Pagamento aprovado'; } else if(p.status==='preparacao'){ classe='status-preparacao'; texto='📦 EM PREPARAÇÃO'; } else if(p.status==='enviado'){ classe='status-enviado'; texto='🚚 ENVIADO'; } else if(p.status==='entregue'){ classe='status-entregue'; texto='🎉 ENTREGUE'; } return `<div class="pedido-card"><b>Pedido #${p.id}</b> - ${p.data}<br><span class="status ${classe}">${texto}</span><br><br>${p.itens}<br><b>Total: R$ ${Number(p.total).toFixed(2).replace('.',',')}</b><br><small>Pagamento: ${p.pagamento}</small></div>`; }).join(''); }
-async function calcularFrete(){ let cep=document.getElementById('cepDestino').value.replace(/\D/g,''); if(cep.length!==8){alert('Digite um CEP com 8 números');return;} document.getElementById('cepCliente').value=cep; if(verificaFreteGratis()){ document.getElementById('fretes').innerHTML=`<div class="frete-opt selected"><span>Frete Grátis - Pedido acima de R$ 300</span><b>R$ 0,00</b></div>`; renderCarrinho(); return; } document.getElementById('fretes').innerHTML='Calculando frete...'; try{ let res=await fetch('/api/frete?cep='+cep); let dados=await res.json(); if(dados.erro){ document.getElementById('fretes').innerHTML='Erro: '+dados.erro; return; } document.getElementById('fretes').innerHTML=dados.map(f=>`<div class="frete-opt" onclick="selFrete('${f.nome}',${f.preco},this)"><span>${f.nome} - até ${f.prazo} dias</span><b>R$ ${f.preco.toFixed(2).replace('.',',')}</b></div>`).join(''); }catch(e){ document.getElementById('fretes').innerHTML='Erro ao calcular. Tente de novo.'; } }
+async function calcularFrete(){
+  const cep = document.getElementById('cep').value.replace(/\D/g,'');
+  const box = document.getElementById('fretes');
+  if(cep.length !== 8){ box.innerHTML = 'Digite um CEP válido'; return; }
+  box.innerHTML = 'Calculando...';
+  try{
+    const res = await fetch('/api/frete?cep='+cep);
+    const dados = await res.json();
+    if(!Array.isArray(dados) || dados.length === 0){ box.innerHTML = 'Sem frete para esse CEP'; return; }
+    box.innerHTML = dados.map(f => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><span>${f.nome} - ${f.prazo} dias úteis</span><b>R$ ${Number(f.preco).toFixed(2).replace('.',',')}</b></div>`).join('');
+  }catch(e){
+    box.innerHTML = 'Erro ao calcular. Tente de novo.';
+  }
+}
 function selFrete(n,v,el){ if(verificaFreteGratis()){ freteValor=0; freteNome='Frete Grátis'; freteSelecionado=true; renderCarrinho(); return; } freteNome=n; freteValor=v; freteSelecionado=true; document.querySelectorAll('.frete-opt').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); renderCarrinho(); }
 function irParaCheckout(){ if(carrinho.length===0){ alert('Adicione um produto ao carrinho primeiro!'); return; } if(!podeComprar()){ alert('Escolha o frete antes de continuar! Digite seu CEP e clique em CALCULAR FRETE.'); return; } verificaFreteGratis(); fecharCarrinho(); document.getElementById('checkoutModal').style.display='block'; proximaEtapa(1); atualizarResumoCheckout(); }
 function voltarParaCarrinho(){ document.getElementById('checkoutModal').style.display='none'; abrirCarrinho(); }
