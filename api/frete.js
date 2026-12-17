@@ -1,5 +1,6 @@
 export default async function handler(req, res) {
   const cep = (req.query.cep || '').replace(/\D/g,'');
+  if (cep.length !== 8) return res.status(400).json({ erro: 'CEP inválido' });
   try {
     const r = await fetch('https://api.superfrete.com/api/v0/calculator', {
       method: 'POST',
@@ -17,7 +18,12 @@ export default async function handler(req, res) {
       })
     });
     const dados = await r.json();
-    return res.status(200).json({ superfrete_status: r.status, superfrete_resposta: dados });
+    const fretes = dados.filter(f => !f.has_error).map(f => ({
+      nome: f.name,
+      preco: f.price,
+      prazo: f.delivery_time
+    }));
+    return res.status(200).json(fretes);
   } catch(e) {
     return res.status(500).json({ erro: e.message });
   }
